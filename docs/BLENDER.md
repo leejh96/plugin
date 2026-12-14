@@ -7,14 +7,13 @@
 아래 명령은 플러그인 루트 기준이다. 설치된 Blender 실행 파일이 PATH에 없으면 PowerShell에서 줄 맨 앞의 `blender`를 `& 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe'`로 바꾼다. macOS의 일반적인 실행 파일은 `/Applications/Blender.app/Contents/MacOS/Blender`다. 쓰기 가능한 작업 폴더에 새 이름을 정하고, 플러그인 설치 폴더 외부에서 작업할 때는 스크립트의 절대 경로를 쓴다.
 
 ```sh
-blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python examples/blender/ice-base.py -- --out ../demo/ice.blend
-blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python scripts/blender/review.py -- --input ../demo/ice.blend --out ../demo/check --size 768 --max-triangles 30000 --max-texture 1024 --export-glb
+blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python scripts/blender/review.py -- --input ../model.blend --out ../model-check --size 768 --max-triangles 30000 --max-texture 1024 --export-glb
 ```
 
-첫 줄은 외부 에셋 없이 빙하 위의 연구 기지를 생성한다. 두 번째 줄의 입력은 검수할 로컬 파일로 바꿔도 된다. 예제의 30,000개와 1,024px은 예시 예산이다. 5.3.0에서 이 장면은 7,352개 삼각형과 11개 재질, 28개 메시로 측정됐다.
+`--input`을 검수할 모델의 경로로 바꾸고 삼각형 수와 텍스처 한도는 프로젝트 예산에 맞춘다.
 
 - `--input`은 신뢰할 수 있는 .blend 또는 .glb 파일로 한정한다. 스크립트 자동 실행을 꺼도 외부 파일 참조, 네이티브 파서, 과도한 자원 사용까지 격리되지는 않는다. 출처가 불분명한 파일을 실행하거나 불러오지 않는다.
-- `--out`은 예제 생성 시 새 .blend 파일, 검수 시 존재하지 않는 디렉터리다. 기존 결과는 덮어쓰지 않는다. 생성이나 검수 실패 후 재시도할 때도 새 이름을 지정한다.
+- `--out`은 아직 존재하지 않는 검수 결과 폴더다. 기존 결과는 덮어쓰지 않는다. 검수 실패 후 재시도할 때도 새 이름을 지정한다.
 - `--size`는 한 변 픽셀 수로 128~2048 사이에서 지정한다. 기본은 512다. `--no-render`로 이미지를 생략한다.
 - `--max-triangles`와 `--max-texture`는 각각 삼각형 합과 이미지의 가장 긴 변에 적용한다. 지정하지 않은 예산은 검사하지 않는다. 경계값은 허용한다.
 - `--export-glb`는 원본을 저장하지 않고 검수용 `asset.glb`를 만든다. 새 장면에서 다시 읽어 구조를 비교한다. 기본 내보내기 설정이 프로젝트의 독자적인 변환, 베이킹, 압축 옵션을 대신하지 않는다.

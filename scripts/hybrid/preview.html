@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>빙하 관측소 · 2.5D 혼합 장면</title>
+    <title>방향별 스프라이트 검수</title>
     <style>
       * {
         box-sizing: border-box;
@@ -118,10 +118,10 @@
         display: flex;
         position: relative;
         align-items: center;
-        background: radial-gradient(ellipse at 50% 60%, #31667b, #132c48 64%, #0a1a31);
+        background: #d1d7dd;
       }
       .scene.dark {
-        background: radial-gradient(ellipse at 50% 60%, #1c405b, #0b1c36 70%);
+        background: #192331;
       }
       #world {
         display: block;
@@ -328,12 +328,11 @@
     <main>
       <header>
         <small>DESIGN MASTER　 /　 2.5D</small>
-        <nav><a href="projection.html#iso">등각 타일</a><a href="projection.html#side">횡스크롤</a></nav>
       </header>
       <div class="line">
-        <h1>빙하 관측소</h1>
+        <h1>스프라이트 검수</h1>
         <nav aria-label="장면 설정">
-          <button id="day" aria-pressed="true">낮</button><button id="night" aria-pressed="false">밤</button
+          <button id="day" aria-pressed="true">밝게</button><button id="night" aria-pressed="false">어둡게</button
           ><button id="reset">처음으로</button>
         </nav>
       </div>
@@ -343,19 +342,19 @@
             id="world"
             width="1344"
             height="800"
-            aria-label="얼음 위의 3D 관측 장치와 2D 탐사 로봇"
+            aria-label="시트에서 선택한 방향의 스프라이트와 가림 검사 상자"
           ></canvas
           ><span id="state" hidden>항상 앞</span>
-          <div id="status" role="status">관측소를 불러오는 중입니다.</div>
+          <div id="status" role="status">시트를 불러오는 중입니다.</div>
         </div>
         <aside>
           <div>
             <div class="row">
-              <label for="travel">로봇 위치</label><output for="travel" id="position"></output>
+              <label for="travel">모델 위치</label><output for="travel" id="position"></output>
             </div>
             <input type="range" id="travel" min="0" max="100" value="0" />
             <div class="modes">
-              <button id="front">앞쪽</button><button id="side">옆길</button><button id="back">뒤쪽</button>
+              <button id="front">앞쪽</button><button id="side">옆쪽</button><button id="back">뒤쪽</button>
             </div>
             <div class="row"><label for="yaw">카메라 회전</label><output for="yaw" id="angle"></output></div>
             <input type="range" id="yaw" min="0" max="360" value="20" />
@@ -367,19 +366,18 @@
           </div>
         </aside>
       </div>
-      <div id="frames" role="group" aria-label="화면에서 보는 로봇 방향 선택"></div>
+      <div id="frames" role="group" aria-label="화면에서 보는 모델 방향 선택"></div>
       <details>
         <summary>가림과 방향 비교</summary>
-        <p>깊이 검사를 끄면 기둥 뒤에 있는 로봇도 보입니다.</p>
-        <p>카메라를 돌려도 로봇이 바라보는 곳은 같습니다. 화면 기준 방향만 달라집니다.</p>
+        <p>깊이 검사를 끄면 상자 뒤에 있는 모델도 보입니다.</p>
+        <p>카메라를 돌려도 모델이 바라보는 곳은 같습니다. 화면 기준 방향만 달라집니다.</p>
       </details>
       <footer>
         <small id="spec"></small>
-        <nav><a href="ranger.png">시트 PNG</a><a href="ranger.json">셀·피벗 JSON</a></nav>
+        <nav><a href="atlas.png">시트 PNG</a><a href="atlas.json">셀·피벗 JSON</a></nav>
       </footer>
     </main>
     <script src="atlas.js"></script>
-    <script src="world.js"></script>
-    <script src="scene.js"></script>
+    <script src="viewer.js"></script>
   </body>
 </html>

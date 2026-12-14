@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
@@ -12,8 +12,12 @@ const path = { id: 'bend', width: 2, points: [[0, 0], [10, 0], [10, 10]] }
 const zone = { id: 'bank', x: 0, z: 0, r: 1, min: 1, max: 2 }
 const budget = { calls: 150, triangles: 300_000 }
 
-test('published example catches the gust and verifies the smallest margin after relocation', () => {
-  const sample = JSON.parse(readFileSync(new URL('../examples/grove.json', import.meta.url), 'utf8'))
+test('a gust blocks a clear lane until the plant moves outside the swept area', () => {
+  const sample = {
+    plants: [plant('reed-1', 3, 1.7, 0.5, 0.3)],
+    routes: [path],
+    zones: [{ ...zone, x: 3, z: 2 }],
+  }
   const before = auditGrove(sample)
   assert.equal(before.routes.static, 0)
   assert.equal(before.routes.windOnly, 1)

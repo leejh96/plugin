@@ -20,21 +20,7 @@ node scripts/dm.mjs setup blender
 
 ## 장면을 만들어 저장하기
 
-아래 Python 예제를 작업자가 검토한 파일 `prototype.py`로 저장한다. 출력 위치로 비어 있는 새 폴더 이름을 지정한다. 파일을 생성하기 전 이름이 같은 파일이 있는지 검사한다.
-
-```python
-from pathlib import Path
-import bpy
-
-output = Path("prototype.blend").resolve()
-if output.exists():
-    raise FileExistsError(output)
-cube = bpy.context.object
-cube.name = "Station blockout"
-cube.scale = (2.5, 1.75, 1.2)
-bpy.ops.wm.save_as_mainfile(filepath=str(output))
-result = {"object": cube.name, "file": str(output)}
-```
+작업할 Python 파일을 먼저 검토하고 명령의 `prototype.py`를 실제 경로로 바꾼다. 저장할 모델 경로가 이미 존재하면 실행을 중지하도록 작성한다. 결과는 새 폴더에 저장한다.
 
 ```sh
 node scripts/dm.mjs scene blender prototype.py new-output --execute

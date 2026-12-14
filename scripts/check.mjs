@@ -21,21 +21,11 @@ for (const host of ['codex', 'claude']) {
 for (const file of ['.mcp.json', 'mcp.json', 'hooks/hooks.json'])
   assert.ok(!existsSync(join(root, file)), file)
 assert.equal(json('.claude-plugin/marketplace.json').plugins[0].version, pkg.version)
-for (const name of ['station', 'ranger']) {
-  const dir = 'examples/' + name + '/'
-  const report = json(dir + 'report.json')
-  assert.equal(report.passed, true)
-  assert.equal(report.reimport.triangles, report.source.triangles)
-  const asset = readFileSync(join(root, dir, 'asset.glb'))
-  assert.equal(asset.toString('ascii', 0, 4), 'glTF')
-  assert.equal(asset.readUInt32LE(8), asset.length)
-  assert.equal(report.export.bytes, asset.length)
-  assert.ok(existsSync(join(root, dir, report.input)))
-  for (const view of ['three-quarter', 'front', 'side', 'back']) {
-    const image = readFileSync(join(root, dir, view + '.png'))
-    assert.equal(image.readUInt32BE(0), 0x89504e47)
-  }
-}
+// Preview and QA tools must operate on user input without bundled artwork.
+for (const item of ['examples', 'templates/design/ice-brief.html'])
+  assert.ok(!existsSync(join(root, item)), item + ' must stay out of the plugin')
+for (const item of ['scripts/hybrid/preview.html', 'scripts/hybrid/viewer.js', 'scripts/analysis/grove.mjs'])
+  assert.ok(statSync(join(root, item)).isFile(), item + ' missing')
 const names = readdirSync(join(root, 'skills')).filter((f) => statSync(join(root, 'skills', f)).isDirectory())
 assert.ok(names.length >= 48)
 for (const skill of [

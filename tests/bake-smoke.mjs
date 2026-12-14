@@ -2,10 +2,11 @@
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
-import { existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { decodePng } from '../scripts/analysis/png.mjs'
+import { testGeometry } from './geometry.mjs'
 
 const [blender, output] = process.argv.slice(2)
 if (!blender || !output) throw Error('Usage: node tests/bake-smoke.mjs <blender> <new-output-folder>')
@@ -15,7 +16,8 @@ mkdirSync(dir)
 // Windows sandboxes can put braces in TMPDIR. The render must treat those as literal text.
 const TMPDIR = join(dir, '#!sandbox.{atlas}')
 mkdirSync(TMPDIR)
-const source = join(root, 'examples/ranger/asset.glb')
+const source = join(dir, 'geometry.glb')
+writeFileSync(source, testGeometry(), { flag: 'wx' })
 const hash = (file) => createHash('sha256').update(readFileSync(file)).digest('hex')
 const original = hash(source)
 
@@ -52,9 +54,9 @@ function bake(name, extra = [], expectedError) {
   return out
 }
 
-function check(folder, count, size, elevation, stem = 'atlas') {
-  const m = JSON.parse(readFileSync(join(folder, stem + '.json'), 'utf8'))
-  assert.equal(m.image, stem + '.png')
+function check(folder, count, size, elevation) {
+  const m = JSON.parse(readFileSync(join(folder, 'atlas.json'), 'utf8'))
+  assert.equal(m.image, 'atlas.png')
   const png = decodePng(readFileSync(join(folder, m.image)))
   assert.deepEqual(
     [m.columns, m.rows, m.size, m.elevation, m.frames.length],
@@ -62,7 +64,7 @@ function check(folder, count, size, elevation, stem = 'atlas') {
   )
   assert.deepEqual([png.width, png.height], [4 * size, (count / 4) * size])
   assert.equal(m.padding, 6)
-  assert.ok(Math.abs(m.foot[2]) < 0.0001 && Math.abs(m.height - 2.419) < 0.0001)
+  assert.ok(m.foot.every(n => Math.abs(n) < 0.0001) && Math.abs(m.height - 2) < 0.0001)
   assert.equal(m.pivot.x, size / 2)
   const projected = (Math.cos((elevation * Math.PI) / 180) * m.height * size) / m.orthoScale
   assert.ok(Math.abs(m.pivot.y - (size + projected) / 2) < 0.001)
@@ -87,7 +89,7 @@ function check(folder, count, size, elevation, stem = 'atlas') {
         visible++
         if (png.data[k + 3] < 255) partial++
         maxY = y
-        // This model's dark visor should move to the right in the first quarter-turn.
+        // The dark front mark should move to the right in the first quarter-turn.
         if (
           y > 0.22 * size &&
           y < 0.45 * size &&
@@ -114,7 +116,6 @@ function check(folder, count, size, elevation, stem = 'atlas') {
 
 const full = bake('eight directions')
 check(full, 8, 192, 24)
-check(join(root, 'examples/hybrid'), 8, 192, 24, 'ranger')
 const before = ['atlas.png', 'atlas.json'].map((f) => hash(join(full, f)))
 bake('eight directions', [], /output directory must not exist/)
 assert.deepEqual(readdirSync(full).sort(), ['atlas.json', 'atlas.png'])
@@ -132,6 +133,6 @@ for (const [options, message] of [
   assert.equal(existsSync(bad), false)
 }
 console.log(
-  'PASS 8 + 4 directions, pivot, order, alpha, padding, packaged atlas, invalid inputs and source preservation',
+  'PASS 8 + 4 directions, pivot, order, alpha, padding, invalid inputs and source preservation',
   dir,
 )

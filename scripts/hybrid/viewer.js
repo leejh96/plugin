@@ -4,6 +4,22 @@ const ring = (deg) => ((deg % 360) + 360) % 360
 function direction(heading, yaw, count) {
   return Math.floor((ring(heading - yaw) * count) / 360 + 0.5) % count
 }
+// Geometry is for checking depth ordering only. The atlas supplies all artwork.
+function depthReference() {
+  const data = []
+  function face(a, b, c, d, shade) {
+    for (const v of [a, b, c, a, c, d]) data.push(...v, shade, shade * 1.05, shade * 1.1)
+  }
+  face([-5, 0, -5], [5, 0, -5], [5, 0, 5], [-5, 0, 5], 0.75)
+  const bottom = [[-0.85, 0, -0.55], [0.85, 0, -0.55], [0.85, 0, 0.55], [-0.85, 0, 0.55]]
+  const top = bottom.map(([x, , z]) => [x, 1.45, z])
+  face(...top, 0.61)
+  for (let i = 0; i < 4; i++) {
+    const j = (i + 1) % 4
+    face(bottom[i], bottom[j], top[j], top[i], i % 2 ? 0.31 : 0.42)
+  }
+  return new Float32Array(data)
+}
 function renderer(canvas, sheet, atlas) {
   const gl = canvas.getContext('webgl2', { alpha: true, antialias: true, preserveDrawingBuffer: true })
   if (!gl) throw Error('이 장면을 보려면 WebGL 2가 지원되는 브라우저가 필요합니다.')
@@ -20,12 +36,12 @@ function renderer(canvas, sheet, atlas) {
     gl.VERTEX_SHADER,
     `#version 300 es
  layout(location=0) in vec3 position;
- layout(location=1) in vec4 surface;
+ layout(location=1) in vec3 surface;
  uniform vec3 rightAxis,upAxis,eye,foot;
  uniform int layer;
  uniform vec2 cell,grid,pivot;
  uniform float span,halfHeight;
- out vec4 paint;
+ out vec3 paint;
  out vec2 tex;
  void main(){
   paint=surface;
@@ -36,7 +52,7 @@ function renderer(canvas, sheet, atlas) {
   }
   if(layer==2){
     vec2 delta=(tex-pivot)*vec2(span,-span);
-    // Vertical card with screen-aligned colour. The fragment shader keeps the projected toes on the snow.
+    // Vertical card with screen-aligned colour. The fragment shader keeps the projected toes on the ground.
     p=foot+delta.x*rightAxis+vec3(0.,delta.y/upAxis.y,0.);
   }
   if(layer==3)p=foot+rightAxis*(tex.x-.5)*.52+upAxis*(tex.y-.5)*.52;
@@ -48,7 +64,7 @@ function renderer(canvas, sheet, atlas) {
     `#version 300 es
  precision highp float;
  precision highp int;
- in vec4 paint;
+ in vec3 paint;
  in vec2 tex;
  uniform int layer;
  uniform sampler2D sheet;
@@ -72,21 +88,18 @@ function renderer(canvas, sheet, atlas) {
      return;
    }
    vec3 col=paint.rgb;
-   float emission=paint.a;
+   float opacity=1.;
    if(layer==2){
      vec4 c=texture(sheet,(cell+tex)/grid);
-     if(c.a<.48)discard;
+     if(c.a<=0.)discard;
      col=c.rgb;
-     emission=smoothstep(.78,1.,col.b)*smoothstep(.20,.40,col.b-col.r)*.74;
+     opacity=c.a;
      // Project the small toe region below the pivot onto the ground instead of cutting it off.
      float v=(tex.y-pivot.y)*span;
      gl_FragDepth-=max(0.,v)/(max(eye.y,.001)*upAxis.y*32.)+.00008;
    }
-   if(dark){
-     vec3 tint=layer==2?vec3(.57,.69,.88):vec3(.32,.49,.70);
-     col=mix(col*tint+vec3(.01,.02,.05),col,emission);
-   }
-   pixel=vec4(col,1.);
+   if(dark && layer==0)col*=.33;
+   pixel=vec4(col,opacity);
  }`,
   )
   gl.linkProgram(program)
@@ -99,16 +112,16 @@ function renderer(canvas, sheet, atlas) {
     gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW)
     gl.enableVertexAttribArray(0)
     gl.vertexAttribPointer(0, 3, gl.FLOAT, false, stride * 4, 0)
-    if (stride === 7) {
+    if (stride === 6) {
       gl.enableVertexAttribArray(1)
-      gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 28, 12)
+      gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12)
     }
     return () => {
       gl.bindVertexArray(vao)
       gl.drawArrays(gl.TRIANGLES, 0, data.length / stride)
     }
   }
-  const world = mesh(buildObservatory(), 7)
+  const world = mesh(depthReference(), 6)
   const card = mesh(new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 1, 0]), 3)
   const uniforms = new Map()
   function loc(name) {
@@ -121,17 +134,16 @@ function renderer(canvas, sheet, atlas) {
     gl.texParameteri(gl.TEXTURE_2D, filter, gl.LINEAR)
   gl.uniform2f(loc('grid'), atlas.columns, atlas.rows)
   gl.uniform2f(loc('pivot'), atlas.pivot.x / atlas.size, atlas.pivot.y / atlas.size)
-  gl.uniform1f(loc('span'), (atlas.orthoScale * 2.05) / atlas.height)
   gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
   gl.viewport(0, 0, canvas.width, canvas.height)
   const pitch = (atlas.elevation * Math.PI) / 180,
     u = Math.cos(pitch),
     v = Math.sin(pitch)
-  // Keep the top of the antenna and lower rim of the platform visible even at steep bake angles.
-  gl.uniform1f(
-    loc('halfHeight'),
-    Math.max(3.761905, 0.89 + 4.65 * v + 0.86 * u, 0.89 + 5.32 * v + 0.13 * u, 4.53 * v + 2.73 * u - 0.65),
-  )
+  // Leave room around the entire cell, even for a model whose pivot is off-centre.
+  const span = (atlas.orthoScale * 2.05) / atlas.height
+  gl.uniform1f(loc('span'), span)
+  const offset = atlas.pivot.y / atlas.size * span - 0.79
+  gl.uniform1f(loc('halfHeight'), Math.max(2.4, 2.55 * v + Math.max(offset, span - offset) + 0.2))
   return ({ yaw, travel, frame, depth, shadow, guide, dark }) => {
     const a = (ring(yaw) * Math.PI) / 180,
       s = Math.sin(a),
@@ -158,8 +170,10 @@ function renderer(canvas, sheet, atlas) {
       gl.disable(gl.BLEND)
     }
     if (!depth) gl.disable(gl.DEPTH_TEST)
+    gl.enable(gl.BLEND)
     gl.uniform1i(loc('layer'), 2)
     card()
+    gl.disable(gl.BLEND)
     if (guide) {
       gl.disable(gl.DEPTH_TEST)
       gl.uniform1i(loc('layer'), 3)

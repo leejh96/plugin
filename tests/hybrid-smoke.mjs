@@ -1,8 +1,12 @@
-// Exercise the offline examples with the existing locked Playwright package. No network or installer.
+// Exercise a generated, offline preview with the existing Playwright installation.
+import { mkdtempSync, rmSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { makeAtlas, writeAtlas } from './hybrid-data.mjs'
 import { createRequire } from 'node:module'
 import { createHash } from 'node:crypto'
 import { join } from 'node:path'
-import { homedir } from 'node:os'
+import { homedir, tmpdir } from 'node:os'
 import assert from 'node:assert/strict'
 import { inspect } from '../integrations/playwright/index.mjs'
 import { decodePng } from '../scripts/analysis/png.mjs'
@@ -11,9 +15,17 @@ const env = await inspect(process.env.DESIGN_MASTER_HOME || join(homedir(), '.de
 if (!env.ready) throw Error(env.action)
 const { chromium } = createRequire(import.meta.url)(join(env.root, 'node_modules/playwright'))
 const browser = await chromium.launch({ executablePath: env.browser, headless: true })
-const url = new URL('../examples/hybrid/index.html', import.meta.url).href
+const folder = mkdtempSync(join(tmpdir(), 'dm-hybrid-'))
+function generate(dir, rows) {
+  const { json, png } = writeAtlas(dir, makeAtlas(rows))
+  const target = join(dir, 'output')
+  const cli = fileURLToPath(new URL('../scripts/hybrid/pack.mjs', import.meta.url))
+  execFileSync(process.execPath, [cli, json, png, '--preview', target])
+  return pathToFileURL(join(target, 'index.html')).href
+}
 const errors = []
 try {
+  const url = generate(folder, 2)
   const p = await browser.newPage({
     viewport: { width: 1366, height: 768 },
     offline: true,
@@ -23,7 +35,6 @@ try {
   p.on('pageerror', (e) => errors.push(e.message))
   p.on('requestfailed', (req) => errors.push(req.url().slice(0, 200)))
   const el = (id) => p.locator('#' + id)
-  const text = (id) => el(id).innerText()
   const set = (id, value) =>
     el(id).evaluate((e, v) => {
       e.value = v
@@ -62,7 +73,7 @@ try {
   await el('depth').check()
   assert.ok(await el('state').isHidden())
   const covered = diff(back, await snapshot())
-  assert.ok(covered > 2000, 'behind relay, the lower body should be occluded')
+  assert.ok(covered > 2000, 'behind box, the lower body should be occluded')
   await set('yaw', 180)
   const reversed = await snapshot()
   await el('depth').uncheck()
@@ -123,73 +134,25 @@ try {
     await p.setViewportSize({ width, height: width === 1920 ? 1080 : 844 })
     await p.goto(url)
     await fits()
-    // In this scene the controls explain themselves. Keep both lessons opt-in.
     assert.equal(await p.locator('main > p:visible').count(), 0)
     await checkHelp()
     await p.getByRole('button', { name: '뒤쪽' }).click()
     assert.equal(await el('back').getAttribute('aria-pressed'), 'true')
-    await p.locator('a[href$="#iso"]').click()
-    await fits()
-    assert.match(await text('roundtrip'), /1, 1.*2, 2/)
-    await checkHelp()
-    const labels = p.locator('#view text')
-    const coordinates = p.getByRole('checkbox', { name: '좌표 표시' })
-    const selected = await text('tile')
-    assert.equal(await labels.count(), 0)
-    assert.ok(await el('tile').isVisible())
-    await coordinates.check()
-    assert.ok((await labels.allTextContents()).includes('2,2'))
-    assert.equal(await text('tile'), selected)
-    await el('reset').click()
-    assert.equal(await coordinates.isChecked(), false)
-    assert.equal(await labels.count(), 0)
-    await el('flip').check()
-    await p.locator('[data-cell="3,4"]').click()
-    await set('height', 3)
-    assert.match(await text('tile'), /3, 4/)
-    await el('scene').focus()
-    await p.keyboard.press('ArrowLeft')
-    assert.match(await text('tile'), /2, 4/)
-    await el('side').click()
-    await fits()
-    await checkHelp()
-    assert.ok(await el('landing').isVisible())
-    assert.ok(await el('interpret').isHidden())
-    for (const [gap, result] of [
-      [3, '도달'],
-      [4, '경계'],
-      [5, '미달'],
-    ]) {
-      await set('gap', gap)
-      assert.ok((await text('landing')).includes(result))
-      await el('jump').click()
-      if (gap === 4)
-        assert.equal(await p.locator('use[href="#scout"]').getAttribute('transform'), 'translate(360 336)')
-      if (gap === 5) {
-        assert.ok(await el('status').isVisible())
-        assert.match(await text('status'), /틈.*4 m/)
-      }
-    }
-    await set('gap', 3)
-    assert.equal(await text('status'), '')
-    assert.ok(await el('status').isHidden())
-    for (const [v, camera] of [
-      [0, '0.0 m'],
-      [100, '12.0 m'],
-    ]) {
-      await set('travel', v)
-      assert.equal(await text('camera'), camera)
-    }
-    console.log('PASS grid, selection, side view, jump, camera', width)
   }
+  const four = generate(mkdtempSync(join(folder, 'four-')), 1)
+  await p.goto(four)
+  assert.equal(await p.locator('#frames button').count(), 4)
+  await set('yaw', 90)
+  assert.equal(await el('world').getAttribute('data-frame'), '3')
   await p.addInitScript(() => {
     HTMLCanvasElement.prototype.getContext = () => null
   })
   await p.goto(url)
   assert.ok(await el('status').isVisible())
-  assert.match(await text('status'), /WebGL 2/)
+  assert.match(await el('status').innerText(), /WebGL 2/)
   assert.ok(await el('depth').isDisabled())
   assert.deepEqual(errors, [])
 } finally {
   await browser.close()
+  rmSync(folder, { recursive: true, force: true })
 }

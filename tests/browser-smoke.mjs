@@ -8,10 +8,13 @@ import { launch } from '../integrations/playwright/index.mjs'
 import { capture, plan } from '../scripts/capture.mjs'
 
 const recipe = await launch(process.env.DESIGN_MASTER_HOME || join(homedir(), '.design-master'))
-const out = process.argv[2] ? resolve(process.argv[2]) : await mkdtemp(join(tmpdir(), 'dm-board-'))
+const out = process.argv[2] ? resolve(process.argv[2]) : await mkdtemp(join(tmpdir(), 'dm-browser-'))
 await mkdir(out, { recursive: true })
-const html = await readFile(new URL('../templates/design/ice-brief.html', import.meta.url))
-const steps = JSON.parse(await readFile(new URL('./board-steps.json', import.meta.url)))
+// Test the capture client with a minimal in-memory document.
+const html = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">' +
+  '<style>button[aria-pressed=true]{background:navy;color:white}</style>' +
+  '<button id="control" aria-pressed="false" onclick="this.ariaPressed=\'true\';this.textContent=\'Active\'">Start</button>'
+const steps = [{ expect: 'Start' }, { shot: 'before' }, { select: '#control' }, { expect: 'Active' }]
 const server = createServer((req, res) => {
   if (req.url !== '/') return res.writeHead(204).end()
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(html)
@@ -24,12 +27,12 @@ try {
     const report = await capture(recipe, job, join(out, size))
     assert.equal(report.images.length, 2)
     assert.match(report.errors, /Errors: 0\b/)
-    assert.equal(report.images[0].metrics.pressed.length, 2)
-    assert.equal(report.images[1].metrics.pressed.length, 3)
+    assert.equal(report.images[0].metrics.pressed.length, 0)
+    assert.equal(report.images[1].metrics.pressed.length, 1)
     assert.notDeepEqual(report.images[0].metrics.pressed, report.images[1].metrics.pressed)
     for (const { metrics } of report.images) {
       assert.ok(metrics.documentWidth <= job.width)
-      assert.ok(metrics.buttons >= 7)
+      assert.equal(metrics.buttons, 1)
     }
     assert.notDeepEqual(
       await readFile(join(out, size, 'before.png')),

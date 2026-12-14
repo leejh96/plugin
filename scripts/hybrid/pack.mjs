@@ -59,16 +59,13 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
   const contents = pack(meta, bytes)
   if (!preview) writeFileSync(out, contents, { flag: 'wx' })
   else {
-    const source = (name) => readFileSync(new URL('../../examples/hybrid/' + name, import.meta.url), 'utf8')
-    const page = source('index.html').replaceAll('ranger.', 'atlas.').replaceAll('로봇', '모델')
+    const source = (name) => readFileSync(new URL(name, import.meta.url), 'utf8')
     const files = {
-      'world.js': source('world.js'),
-      'scene.js': source('scene.js'),
-      'projection.html': source('projection.html'),
+      'viewer.js': source('viewer.js'),
       'atlas.js': contents,
       'atlas.png': bytes,
       'atlas.json': JSON.stringify({ ...meta, image: 'atlas.png' }, null, 2) + '\n',
-      'index.html': page,
+      'index.html': source('preview.html'),
     }
     mkdirSync(dir)
     for (const [name, data] of Object.entries(files)) writeFileSync(join(dir, name), data, { flag: 'wx' })

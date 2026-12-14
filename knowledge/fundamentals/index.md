@@ -43,7 +43,7 @@
 3. 테스트가 가능하면 원래 목적지를 알려 주는 말 없이 “기지로 돌아가세요”라고 요청한다. 첫 이동 방향, 방향 전환 위치, 잘못 접근한 문, 망설인 지점을 기록한다. 같은 경로를 이미 기억하면 새 참가자나 순서를 바꾼 비교를 쓴다.
 4. 기대와 다른 사례도 남긴다. 효과가 불분명하면 확대 적용보다 원래 안을 유지하며 다음에 확인할 장면을 적는다.
 
-[화풍 조합](../art-styles/index.md) · [기법과 구현](../techniques/index.md) · [시안 실습](../../templates/design/ice-brief.html)
+[화풍 조합](../art-styles/index.md) · [기법과 구현](../techniques/index.md) · [시안 비교 양식](../../templates/design/concept-board.md)
 
 ## 근거와 적용 범위
 

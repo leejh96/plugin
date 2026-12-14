@@ -1,6 +1,6 @@
 {
   "name": "design-master",
-  "version": "0.13.0",
+  "version": "0.13.1",
   "description": "게임의 시안부터 플레이 검수까지. 2D·2.5D·3D 캐릭터, 건축, 환경, UX와 렌더 비교를 지원합니다.",
   "private": true,
   "type": "module",
@@ -14,7 +14,7 @@
     "test:hosts": "node tests/hosts-smoke.mjs",
     "test:browser": "node tests/browser-smoke.mjs",
     "test:hybrid": "node tests/hybrid-smoke.mjs",
-    "test:grove": "node tests/grove-smoke.mjs",
+    "test:grove": "node --test tests/grove.test.mjs",
     "test:bake": "node tests/bake-smoke.mjs"
   }
 }

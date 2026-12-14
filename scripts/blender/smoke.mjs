@@ -12,9 +12,8 @@ if (!bin || !output) throw new Error('Usage: node scripts/blender/smoke.mjs <ble
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const path = (...p) => join(resolve(output), ...p)
 const common = ['--background', '--factory-startup', '--disable-autoexec', '--python-exit-code', '1']
-const source = path('ice.blend')
+const source = path('geometry.blend')
 const model = path('review', 'asset.glb')
-const sample = ['--python', 'examples/blender/ice-base.py', '--', '--out', source]
 const review = ['--python', 'scripts/blender/review.py', '--']
 
 function run(args, expectedError) {
@@ -38,10 +37,23 @@ const report = (name) => JSON.parse(readFileSync(path(name, 'report.json'), 'utf
 const hash = (p) => createHash('sha256').update(readFileSync(p)).digest('hex')
 
 mkdirSync(path())
-run(sample)
+run([
+  '--python-expr',
+  `
+import bpy
+bpy.ops.wm.read_factory_settings(use_empty=True)
+for center, size, color in [
+    ((0, 0, 0), 2, (.6, .6, .6, 1)),
+    ((.4, -1, .3), .5, (.8, .1, .1, 1)),
+]:
+    bpy.ops.mesh.primitive_cube_add(size=size, location=center)
+    mat = bpy.data.materials.new('Surface')
+    mat.diffuse_color = color
+    bpy.context.object.data.materials.append(mat)
+bpy.ops.wm.save_as_mainfile(filepath=${JSON.stringify(source)})
+`,
+])
 const original = hash(source)
-run(sample, /unused output filename/)
-assert.equal(hash(source), original)
 
 const render = [
   ...review,
@@ -60,7 +72,8 @@ const render = [
 run(render)
 const result = report('review')
 assert.equal(result.passed, true)
-assert.ok(result.source.triangles > 0)
+assert.equal(result.source.triangles, 24)
+assert.equal(result.source.materials.length, 2)
 assert.equal(result.source.triangles, result.reimport.triangles)
 assert.equal(result.source.materials.length, result.reimport.materials.length)
 assert.equal(readFileSync(model).toString('ascii', 0, 4), 'glTF')

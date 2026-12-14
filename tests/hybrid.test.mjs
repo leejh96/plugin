@@ -8,28 +8,20 @@ import { spawnSync } from 'node:child_process'
 import { pack } from '../scripts/hybrid/pack.mjs'
 import { decodePng } from '../scripts/analysis/png.mjs'
 
-const demo = fileURLToPath(new URL('../examples/hybrid/', import.meta.url))
-const packed = readFileSync(join(demo, 'atlas.js'), 'utf8')
-const json = join(demo, 'ranger.json')
-const png = join(demo, 'ranger.png')
-const metadata = JSON.parse(readFileSync(json))
-const image = readFileSync(png)
-test('offline hybrid example uses the exact GLB bake, eight transparent silhouettes and a common ground point', () => {
-  assert.equal(pack(metadata, image), packed)
-  const { width, data } = decodePng(image)
-  const { frames, size, height, elevation, pivot, orthoScale, padding } = metadata
-  assert.equal(frames.length, 8)
-  const extent = (Math.cos((elevation * Math.PI) / 180) * height * size) / orthoScale
-  assert.ok(Math.abs(pivot.y - (size + extent) / 2) < 0.001)
-  for (const f of frames) {
-    let count = 0
-    for (let y = 0; y < size; y++)
-      for (let x = 0; x < size; x++) {
-        if (!data[4 * ((f.y + y) * width + f.x + x) + 3]) continue
-        assert.ok(Math.min(x, y, size - 1 - x, size - 1 - y) >= padding)
-        count++
-      }
-    assert.ok(count > size * size * 0.1)
+import { makeAtlas, writeAtlas } from './hybrid-data.mjs'
+
+const { metadata, image } = makeAtlas()
+const packed = pack(metadata, image)
+test('packer preserves the supplied 4- and 8-direction sheets and pixel-space pivots', () => {
+  for (const rows of [1, 2]) {
+    const { metadata, image } = makeAtlas(rows)
+    const result = JSON.parse(pack(metadata, image).split('const dmAtlas = ')[1])
+    assert.deepEqual(result.pivot, metadata.pivot)
+    assert.equal(result.rows * result.columns, metadata.frames.length)
+    assert.equal(result.src, 'data:image/png;base64,' + image.toString('base64'))
+    const { width, height } = decodePng(image)
+    assert.equal(width, result.columns * result.size)
+    assert.equal(height, result.rows * result.size)
   }
 })
 test('packer rejects inconsistent dimensions, direction order and non-finite pivots', () => {
@@ -60,6 +52,7 @@ test('packer rejects inconsistent dimensions, direction order and non-finite piv
 test('offline pack CLI handles spaces and refuses overwriting', (t) => {
   const folder = mkdtempSync(join(tmpdir(), 'dm-atlas 확인 '))
   t.after(() => rmSync(folder, { recursive: true, force: true }))
+  const { json, png } = writeAtlas(folder, { metadata, image })
   const cli = fileURLToPath(new URL('../scripts/hybrid/pack.mjs', import.meta.url))
   const target = join(folder, 'atlas.js')
   const run = () => spawnSync(process.execPath, [cli, json, png, target], { cwd: folder, encoding: 'utf8' })
@@ -67,12 +60,13 @@ test('offline pack CLI handles spaces and refuses overwriting', (t) => {
   assert.equal(res.status, 0, res.stderr)
   assert.match(run().stderr, /EEXIST/)
   assert.equal(readFileSync(target, 'utf8'), packed)
-  assert.deepEqual(readdirSync(folder), ['atlas.js'])
+  assert.deepEqual(readdirSync(folder).sort(), ['atlas.js', 'input.json', 'input.png'])
 })
 
 test('preview builds a complete separate scene and preserves existing output', (t) => {
   const folder = mkdtempSync(join(tmpdir(), 'dm-preview '))
   t.after(() => rmSync(folder, { recursive: true, force: true }))
+  const { json, png } = writeAtlas(folder, { metadata, image })
   const cli = fileURLToPath(new URL('../scripts/hybrid/pack.mjs', import.meta.url))
   const target = join(folder, '2.5D 장면')
   const run = () =>
@@ -82,6 +76,7 @@ test('preview builds a complete separate scene and preserves existing output', (
   assert.match(run().stderr, /EEXIST/)
   const html = readFileSync(join(target, 'index.html'), 'utf8')
   const files = readdirSync(target)
+  assert.deepEqual(files.sort(), ['atlas.js', 'atlas.json', 'atlas.png', 'index.html', 'viewer.js'])
   for (const [, name] of html.matchAll(/(?:src|href)="([^"#]+)/g)) assert.ok(files.includes(name), name)
   assert.equal(readFileSync(join(target, 'atlas.js'), 'utf8'), packed)
   assert.equal(JSON.parse(readFileSync(join(target, 'atlas.json'))).image, 'atlas.png')
