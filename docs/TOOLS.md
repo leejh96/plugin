@@ -1,0 +1,64 @@
+# 설치와 실행
+
+스킬만 쓸 때 다운로드할 프로그램은 없다. 아래 명령은 이 플러그인 폴더 기준이며 Node.js 20 이상을 쓴다. 게임에서 실행할 때는 스크립트의 절대 경로를 인용하면 입력과 출력은 게임 폴더 기준이 된다. 설치 위치와 별개로 결과는 쓰기 가능한 새 폴더에 남긴다.
+
+## 첫 사용
+
+```sh
+node scripts/dm.mjs doctor
+node scripts/dm.mjs setup playwright
+node scripts/dm.mjs setup blender
+```
+
+위 세 명령은 설치하지 않는다. `ready`는 파일 상태다. 아래에서 **해당 작업에 필요한 한쪽만** 사용자가 동의했을 때 설치하고 실제 연결을 확인한다. `--yes`는 확인을 대신하는 옵션이므로 사용자 동의를 받은 경우에만 쓴다.
+
+계획에 `blocked: true`가 있으면 경로나 손상 문제부터 확인한다. 이때 `requiresConsent: false`는 실행할 설치가 없다는 뜻이다. `update`의 `otherCaches`(미설치 시 `state.otherCaches`)에는 다른 설치 후보의 폴더 이름만 표시한다. 실제 사용 중인 버전은 연결 결과로 확인한다.
+
+| 목적 | 승인한 설치 | 연결 확인 |
+|---|---|---|
+| 로컬 게임 캡처 | `node scripts/dm.mjs setup playwright --yes` | `node scripts/dm.mjs probe playwright` |
+| 새 Blender 장면 편집 | `node scripts/dm.mjs setup blender --yes` | `node scripts/dm.mjs probe blender` |
+
+`DESIGN_MASTER_HOME` 기본값은 홈 폴더의 `.design-master`다. 공개 쓰기 권한이 없는 개인 전용 위치를 쓴다. 경로를 변경할 때는 절대 경로로 지정한다. 게임 저장소에 캐시를 놓지 않는다.
+
+- Playwright는 [Microsoft의 MCP 패키지](https://github.com/microsoft/playwright-mcp)를 플러그인 안의 [잠금 파일](../integrations/playwright/package-lock.json)로 고정한다. npm이 포함된 Node.js 환경에서 임시 폴더에 `npm ci --ignore-scripts`를 실행한다. 설치된 Chrome, Edge 또는 `DM_BROWSER`가 가리키는 신뢰하는 Chromium 계열 실행 파일을 사용한다. 브라우저가 없으면 [Playwright Chromium](https://playwright.dev/docs/browsers)을 준비한다. 이때 브라우저 바이너리는 Playwright의 별도 캐시에 저장될 수 있다. 직접 지정한 경로가 잘못됐으면 먼저 경로를 고친다.
+- Blender 앱(5.1 이상)이 없을 때 `node scripts/dm.mjs install-app blender`가 실행할 명령을 보여 준다. 별도 동의 후 `--yes`를 붙이면 Windows winget 또는 Apple Silicon macOS Homebrew로 앱 설치를 요청한다. 시스템 설치 권한과 패키지 관리자가 없다면 [공식 다운로드](https://www.blender.org/download/)를 이용한다. Git, 내장 Python·pip 필요. [공식 서버, 임시 애드온 및 권한 안내](BLENDER-MCP.md)를 확인한다.
+- `update <대상>`은 현재 플러그인에서 지정한 버전으로의 전환 계획을 보여 준다. `--yes`를 붙여도 설치된 동일 버전은 다시 받지 않는다. 이전 버전의 설치를 삭제하지 않는다. 설치 도중 중단하면 남은 임시 폴더를 정상 버전으로 인식하지 않는다. 충돌 시 사용자 파일을 보존하고 새 빈 캐시 경로로 테스트한다. 시스템 앱 설치 실패 및 제3자 캐시 변경은 자동 롤백 대상이 아니다.
+
+## 두 MCP를 연결하는 방식
+
+[표준 입출력 클라이언트](../scripts/mcp-client.mjs)가 명령을 실행한 동안만 해당 공식 서버를 자식 프로세스로 호출한다. [초기화](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle), 도구 검색, 실행과 종료를 담당한다. 플러그인은 자체 서버를 추가하거나 호스트의 전역 설정을 바꾸지 않는다. 세션 시작 시 MCP가 자동으로 켜지지 않도록 정적 서버 등록은 비워 뒀다. 따라서 호스트의 MCP 목록에서 0개로 표시되어도 정상이다.
+
+기존 호스트에서 도구를 직접 호출해야 하면 설치한 대상만 `node scripts/dm.mjs config playwright` 또는 `node scripts/dm.mjs config blender`로 실행 설정을 출력한다. 실행 경로가 로컬 절대 경로이므로 외부 공유나 저장소 커밋을 피한다. Codex에서는 command와 args를 [Codex MCP 설정](https://developers.openai.com/codex/mcp)에, Claude Code에서는 [Claude MCP 설정](https://code.claude.com/docs/en/mcp)에 맞춘다. 영구 등록은 자동 실행과 광범위한 도구 노출을 유발할 수 있어 기본 동작에서는 사용하지 않는다.
+
+## 게임 화면에서 입력하고 결과 확인하기
+
+사용자가 신뢰하는 로컬 개발 서버와 테스트용 세이브를 쓴다. 플레이 환경에 로그인하거나 실제 계정에 영향을 주는 작업은 수행하지 않는다. Playwright의 독립 컨텍스트는 기존 브라우저 로그인과 저장을 분리하지만, 서버 자체가 외부로 요청을 보내지 않도록 보장하지는 않는다. 개발 서버의 외부 연동도 먼저 확인한다.
+
+```sh
+node scripts/dm.mjs capture "http://127.0.0.1:5173/" ../test-run 1366x768 ../steps.json
+```
+
+해상도와 단계 파일은 생략할 수 있다. 아래처럼 해당 게임에 맞춘 JSON 배열을 쓴다. “탐험 시작”은 예제 문구다.
+
+```json
+[
+  {"expect":"탐험 시작"},
+  {"shot":"before"},
+  {"select":"#start-play-btn"},
+  {"wait":1},
+  {"key":"Escape"},
+  {"expect":"계속하기"}
+]
+```
+
+- `select`는 현재 페이지에서 유일한 요소를 클릭한다. 캔버스라면 `{"click":[420,300]}`처럼 화면 좌표를 쓴다. `wait`는 초 단위다. 가능한 경우 `expect`로 다음 상태의 텍스트를 기다린다. 포인터 잠금, 사운드, 이동감은 캡처만으로 입증되지 않는다.
+- 허용하는 시작 주소는 HTTP(S) 루프백이다. 한 번에 한 URL, 최대 60단계, 240×200~4096×4096. 입력 파일은 읽어보고 실행한다. 자동 이동·외부 자산을 가두는 네트워크 샌드박스는 아니다.
+- 출력은 단계별 PNG, `final.png`, `capture.json`과 Playwright가 만든 로컬 기록이다. 화면 크기, 캔버스와 버튼 위치, 눌린 버튼 순서, 가로 넘침 후보, 콘솔 오류를 확인한다. 버튼 박스와 그림은 다를 수 있고 캔버스 내부 UI는 직접 관찰해야 한다. 로그와 캡처에는 민감한 데이터가 들어갈 수 있어 필요한 결과만 검토 후 공유한다.
+- 클릭 자체를 성공 기준으로 쓰지 않는다. 예를 들어 시작 버튼 클릭 후 타이틀이 사라지고 HUD가 보이는지 확인한다. `capture`의 종료 코드 0은 캡처 성공만 뜻한다. 콘솔 오류 및 결과 이미지를 별도로 확인한다. 실패 후 같은 이름으로 덮어쓰지 않는다.
+
+## 디자인 검수
+
+- `node scripts/project/inspect.mjs "<게임 폴더>"`로 기술·디자인 제약을 찾아 [프로젝트 분석](../skills/project-analysis/SKILL.md)을 따른다.
+- `node scripts/analysis/compare.mjs before.png after.png --out ../comparison`으로 [시안 비교](../skills/visual-comparison/SKILL.md)를 수행한다. `report.html`을 열어 눈으로 확인한다. 한 부분만 수정한다면 `--region 200,64,40,32`처럼 왼쪽 위 좌표와 폭·높이를 지정해 다른 위치가 바뀌었는지도 본다. 동일한 카메라·화면 크기·배경·상태를 맞춘다. 두 이미지의 차이는 개선 여부를 의미하지 않는다.
+- Blender 편집은 [저장할 장면 만들기](BLENDER-MCP.md), 검증은 [네 방향 렌더와 GLB 내보내기](BLENDER.md)를 따른다. 실제 플레이 시점과 렌더링 예산은 게임에서 별도로 측정한다.

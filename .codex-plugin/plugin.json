@@ -1,0 +1,23 @@
+{
+  "name": "design-master",
+  "version": "0.13.0",
+  "description": "게임의 시안부터 플레이 검수까지. 2D·2.5D·3D 캐릭터, 건축, 환경, UX와 렌더 비교를 지원합니다.",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Design Master",
+    "shortDescription": "2D·2.5D·3D 게임 아트 제작과 검수",
+    "longDescription": "게임의 시안부터 플레이 검수까지. 2D·2.5D·3D 캐릭터, 건축, 환경, UX와 렌더 비교를 지원합니다.",
+    "developerName": "Design Master",
+    "category": "Design",
+    "capabilities": [
+      "Interactive",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "2.5D 마을에서 캐릭터가 건물 뒤로 자연스럽게 가려지게 해줘.",
+      "얼음 행성 기지 시안을 세 가지로 보여줘.",
+      "게임 HUD를 분석해서 원인과 개선 방향을 알려줘."
+    ],
+    "brandColor": "#347A70"
+  }
+}

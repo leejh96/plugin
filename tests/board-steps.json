@@ -1,0 +1,10 @@
+[
+  {"expect":"빙하 관문"},
+  {"shot":"before"},
+  {"select":"#hud"},
+  {"select":"button[data-mode=shape]"},
+  {"select":".card:nth-child(3)"},
+  {"expect":"C안 검토"},
+  {"select":"#choice"},
+  {"expect":"플레이 테스트"}
+]

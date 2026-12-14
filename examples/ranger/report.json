@@ -1,0 +1,836 @@
+{
+  "blender": "5.3.0",
+  "input": "ranger.blend",
+  "max_triangles": 30000,
+  "max_texture": 1024,
+  "errors": [],
+  "views": [
+    "front.png",
+    "side.png",
+    "back.png",
+    "three-quarter.png"
+  ],
+  "source": {
+    "frame": 1,
+    "triangles": 22654,
+    "parts": [
+      {
+        "name": "Arm L - Coral",
+        "vertices": 182,
+        "triangles": 360,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Arm L - Ice",
+        "vertices": 296,
+        "triangles": 584,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Arm L - Porcelain",
+        "vertices": 182,
+        "triangles": 360,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Arm L - Reflector",
+        "vertices": 24,
+        "triangles": 44,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Arm L - Rubber",
+        "vertices": 24,
+        "triangles": 44,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Arm R - Coral",
+        "vertices": 182,
+        "triangles": 360,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Arm R - Ice",
+        "vertices": 296,
+        "triangles": 584,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Arm R - Porcelain",
+        "vertices": 182,
+        "triangles": 360,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Arm R - Reflector",
+        "vertices": 24,
+        "triangles": 44,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Arm R - Rubber",
+        "vertices": 24,
+        "triangles": 44,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Boot L - Coral",
+        "vertices": 96,
+        "triangles": 188,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Boot L - Ice",
+        "vertices": 96,
+        "triangles": 188,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Boot L - Porcelain",
+        "vertices": 96,
+        "triangles": 188,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Boot L - Reflector",
+        "vertices": 24,
+        "triangles": 44,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Boot L - Rubber",
+        "vertices": 96,
+        "triangles": 188,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Boot L - Webbing",
+        "vertices": 498,
+        "triangles": 976,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Boot R - Coral",
+        "vertices": 96,
+        "triangles": 188,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Boot R - Ice",
+        "vertices": 96,
+        "triangles": 188,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Boot R - Porcelain",
+        "vertices": 96,
+        "triangles": 188,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Boot R - Reflector",
+        "vertices": 24,
+        "triangles": 44,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Boot R - Rubber",
+        "vertices": 96,
+        "triangles": 188,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Boot R - Webbing",
+        "vertices": 498,
+        "triangles": 976,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Cryopack - Coral",
+        "vertices": 552,
+        "triangles": 1084,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Cryopack - Ice",
+        "vertices": 48,
+        "triangles": 88,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Cryopack - Porcelain",
+        "vertices": 96,
+        "triangles": 188,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Cryopack - Reflector",
+        "vertices": 96,
+        "triangles": 188,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Cryopack - Rubber",
+        "vertices": 96,
+        "triangles": 188,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Cryopack - Webbing",
+        "vertices": 480,
+        "triangles": 928,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Helmet - Aurora",
+        "vertices": 680,
+        "triangles": 1328,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Helmet - Cheeks",
+        "vertices": 228,
+        "triangles": 448,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Helmet - Coral",
+        "vertices": 416,
+        "triangles": 728,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Helmet - Ice",
+        "vertices": 24,
+        "triangles": 44,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Helmet - Polar glass",
+        "vertices": 528,
+        "triangles": 1006,
+        "uv_layers": 0,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Helmet - Porcelain",
+        "vertices": 842,
+        "triangles": 1672,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Helmet - Radio",
+        "vertices": 210,
+        "triangles": 412,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Helmet - Reflector",
+        "vertices": 176,
+        "triangles": 340,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Helmet - Rubber",
+        "vertices": 392,
+        "triangles": 672,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Helmet - Webbing",
+        "vertices": 576,
+        "triangles": 1128,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Suit - Aurora",
+        "vertices": 288,
+        "triangles": 564,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Suit - Coral",
+        "vertices": 366,
+        "triangles": 728,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Suit - Ice",
+        "vertices": 266,
+        "triangles": 528,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Suit - Porcelain",
+        "vertices": 288,
+        "triangles": 564,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Suit - Radio",
+        "vertices": 114,
+        "triangles": 224,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Suit - Reflector",
+        "vertices": 480,
+        "triangles": 940,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Suit - Rubber",
+        "vertices": 628,
+        "triangles": 1244,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Suit - Webbing",
+        "vertices": 554,
+        "triangles": 1092,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      }
+    ],
+    "ortho_scale": 2.856310768127442,
+    "dimensions": [
+      1.6565000414848328,
+      1.3405000567436218,
+      2.4189999401569366
+    ],
+    "bounds": [
+      [
+        -0.8690000176429749,
+        -0.6920000314712524,
+        -2.9802322387695312e-08
+      ],
+      [
+        0.7875000238418579,
+        0.6485000252723694,
+        2.4189999103546143
+      ]
+    ],
+    "materials": [
+      "Aurora",
+      "Cheeks",
+      "Coral",
+      "Ice",
+      "Polar glass",
+      "Porcelain",
+      "Radio",
+      "Reflector",
+      "Rubber",
+      "Webbing"
+    ],
+    "textures": [],
+    "rigs": [],
+    "actions": [],
+    "unmeasured_objects": [],
+    "instances": 0
+  },
+  "export": {
+    "file": "asset.glb",
+    "bytes": 1059016
+  },
+  "reimport": {
+    "frame": 1,
+    "triangles": 22654,
+    "parts": [
+      {
+        "name": "Arm L - Coral",
+        "vertices": 229,
+        "triangles": 360,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Arm L - Ice",
+        "vertices": 380,
+        "triangles": 584,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Arm L - Porcelain",
+        "vertices": 229,
+        "triangles": 360,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Arm L - Reflector",
+        "vertices": 72,
+        "triangles": 44,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Arm L - Rubber",
+        "vertices": 72,
+        "triangles": 44,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Arm R - Coral",
+        "vertices": 229,
+        "triangles": 360,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Arm R - Ice",
+        "vertices": 380,
+        "triangles": 584,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Arm R - Porcelain",
+        "vertices": 229,
+        "triangles": 360,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Arm R - Reflector",
+        "vertices": 72,
+        "triangles": 44,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Arm R - Rubber",
+        "vertices": 72,
+        "triangles": 44,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Boot L - Coral",
+        "vertices": 384,
+        "triangles": 188,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Boot L - Ice",
+        "vertices": 384,
+        "triangles": 188,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Boot L - Porcelain",
+        "vertices": 384,
+        "triangles": 188,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Boot L - Reflector",
+        "vertices": 72,
+        "triangles": 44,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Boot L - Rubber",
+        "vertices": 384,
+        "triangles": 188,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Boot L - Webbing",
+        "vertices": 1687,
+        "triangles": 976,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Boot R - Coral",
+        "vertices": 384,
+        "triangles": 188,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Boot R - Ice",
+        "vertices": 384,
+        "triangles": 188,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Boot R - Porcelain",
+        "vertices": 384,
+        "triangles": 188,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Boot R - Reflector",
+        "vertices": 72,
+        "triangles": 44,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Boot R - Rubber",
+        "vertices": 384,
+        "triangles": 188,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Boot R - Webbing",
+        "vertices": 1687,
+        "triangles": 976,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Cryopack - Coral",
+        "vertices": 988,
+        "triangles": 1084,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Cryopack - Ice",
+        "vertices": 144,
+        "triangles": 88,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Cryopack - Porcelain",
+        "vertices": 384,
+        "triangles": 188,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Cryopack - Reflector",
+        "vertices": 384,
+        "triangles": 188,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Cryopack - Rubber",
+        "vertices": 384,
+        "triangles": 188,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Cryopack - Webbing",
+        "vertices": 1824,
+        "triangles": 928,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Helmet - Aurora",
+        "vertices": 966,
+        "triangles": 1328,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Helmet - Cheeks",
+        "vertices": 302,
+        "triangles": 448,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Helmet - Coral",
+        "vertices": 576,
+        "triangles": 728,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Helmet - Ice",
+        "vertices": 72,
+        "triangles": 44,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Helmet - Polar glass",
+        "vertices": 528,
+        "triangles": 1006,
+        "uv_layers": 0,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Helmet - Porcelain",
+        "vertices": 1099,
+        "triangles": 1672,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Helmet - Radio",
+        "vertices": 535,
+        "triangles": 412,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Helmet - Reflector",
+        "vertices": 624,
+        "triangles": 340,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Helmet - Rubber",
+        "vertices": 888,
+        "triangles": 672,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Helmet - Webbing",
+        "vertices": 2304,
+        "triangles": 1128,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Suit - Aurora",
+        "vertices": 1152,
+        "triangles": 564,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Suit - Coral",
+        "vertices": 433,
+        "triangles": 728,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Suit - Ice",
+        "vertices": 323,
+        "triangles": 528,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Suit - Porcelain",
+        "vertices": 1152,
+        "triangles": 564,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Suit - Radio",
+        "vertices": 151,
+        "triangles": 224,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Suit - Reflector",
+        "vertices": 1920,
+        "triangles": 940,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Suit - Rubber",
+        "vertices": 1030,
+        "triangles": 1244,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      },
+      {
+        "name": "Suit - Webbing",
+        "vertices": 1475,
+        "triangles": 1092,
+        "uv_layers": 1,
+        "vertex_groups": 0,
+        "has_armature": false
+      }
+    ],
+    "ortho_scale": 2.856310768127442,
+    "dimensions": [
+      1.6565000414848328,
+      1.3405000567436218,
+      2.4189999401569366
+    ],
+    "bounds": [
+      [
+        -0.8690000176429749,
+        -0.6920000314712524,
+        -2.9802322387695312e-08
+      ],
+      [
+        0.7875000238418579,
+        0.6485000252723694,
+        2.4189999103546143
+      ]
+    ],
+    "materials": [
+      "Aurora",
+      "Cheeks",
+      "Coral",
+      "Ice",
+      "Polar glass",
+      "Porcelain",
+      "Radio",
+      "Reflector",
+      "Rubber",
+      "Webbing"
+    ],
+    "textures": [],
+    "rigs": [],
+    "actions": [],
+    "unmeasured_objects": [],
+    "instances": 0
+  },
+  "passed": true
+}

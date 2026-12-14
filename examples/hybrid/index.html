@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>빙하 관측소 · 2.5D 혼합 장면</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #091622;
+        color: #e6f2fa;
+        font:
+          16px/1.6 'Malgun Gothic',
+          sans-serif;
+        word-break: keep-all;
+      }
+      main {
+        max-width: 1176px;
+        margin: auto;
+        padding: 22px 26px;
+      }
+      header,
+      .line,
+      nav,
+      .modes,
+      .row,
+      footer {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      header,
+      .line,
+      .row,
+      footer {
+        justify-content: space-between;
+      }
+      header {
+        padding-bottom: 15px;
+        border-bottom: 1px solid #284159;
+      }
+      small {
+        letter-spacing: 0.12em;
+        color: #93eddf;
+        font: bold 13px monospace;
+      }
+      a {
+        color: #a3dcd7;
+        font-size: 14px;
+        text-underline-offset: 4px;
+      }
+      h1 {
+        font-size: clamp(24px, 3vw, 35px);
+        letter-spacing: -0.04em;
+        margin: 0;
+      }
+      .line {
+        margin: 16px 0 14px;
+      }
+      button {
+        cursor: pointer;
+        color: #c8dce7;
+        border: 1px solid #375369;
+        background: #142738;
+        font: inherit;
+        font-size: 15px;
+        border-radius: 9px;
+        padding: 8px 14px;
+      }
+      button[aria-pressed='true'] {
+        background: #94f0d7;
+        color: #082438;
+        border-color: #94f0d7;
+        font-weight: bold;
+      }
+      button:hover,
+      a:hover {
+        border-color: #94f0d7;
+        color: white;
+      }
+      button[aria-pressed='true']:hover {
+        color: #082438;
+      }
+      input,
+      button {
+        accent-color: #86ead5;
+        cursor: pointer;
+      }
+      input[type='range'] {
+        width: 100%;
+        margin: 4px 0;
+        height: 24px;
+      }
+      input[type='checkbox'] {
+        width: 18px;
+        height: 18px;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      summary:focus-visible,
+      a:focus-visible {
+        outline: 3px solid #ffc679;
+        outline-offset: 2px;
+      }
+      .panel {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 280px;
+        overflow: hidden;
+        border: 1px solid #32536a;
+        border-radius: 18px;
+        background: #112739;
+      }
+      .scene {
+        display: flex;
+        position: relative;
+        align-items: center;
+        background: radial-gradient(ellipse at 50% 60%, #31667b, #132c48 64%, #0a1a31);
+      }
+      .scene.dark {
+        background: radial-gradient(ellipse at 50% 60%, #1c405b, #0b1c36 70%);
+      }
+      #world {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1.68;
+      }
+      #state {
+        position: absolute;
+        left: 16px;
+        top: 14px;
+        background: #091622bf;
+        color: #ffe1ad;
+        padding: 6px 12px;
+        border-radius: 8px;
+        font: 600 14px/1.4 monospace;
+      }
+      #status {
+        position: absolute;
+        left: 6%;
+        width: 88%;
+        text-align: center;
+        color: #fff3cd;
+        background: #122435;
+        padding: 14px;
+        border-radius: 8px;
+      }
+      aside {
+        padding: 19px 20px;
+        border-left: 1px solid #2b455b;
+        align-content: center;
+      }
+      output {
+        color: #94f0d7;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+      .modes {
+        margin-bottom: 20px;
+        gap: 5px;
+      }
+      .modes button {
+        flex: 1;
+        padding: 7px 4px;
+      }
+      .row {
+        font-size: 15px;
+      }
+      .options {
+        display: grid;
+        gap: 10px;
+        border-top: 1px solid #2c475d;
+        padding: 13px 0 0;
+        margin-top: 10px;
+      }
+      .options label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+      }
+      #frames {
+        display: grid;
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        gap: 8px;
+        margin: 12px 0;
+      }
+      #frames button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        padding: 2px 0;
+        font-size: 14px;
+        font-variant-numeric: tabular-nums;
+      }
+      #frames canvas {
+        height: auto;
+        width: 50px;
+        max-width: 52%;
+      }
+      p {
+        color: #bed2df;
+        margin: 9px 0;
+        font-size: 15px;
+      }
+      summary {
+        color: #a3dcd7;
+        cursor: pointer;
+        font-size: 14px;
+        width: fit-content;
+        padding: 6px 0;
+      }
+      footer {
+        border-top: 1px solid #2d4258;
+        padding-top: 10px;
+        margin-top: 16px;
+      }
+      @media (min-width: 901px) and (max-height: 820px) {
+        main {
+          padding-block: 10px;
+          max-width: 1150px;
+        }
+        header {
+          padding-bottom: 6px;
+        }
+        .line {
+          margin: 8px 0;
+        }
+        footer {
+          margin-top: 6px;
+        }
+      }
+      @media (max-width: 900px) {
+        .panel {
+          grid-template-columns: 1fr;
+        }
+        aside {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 12px;
+          border: 0;
+          padding: 14px;
+        }
+        .options {
+          margin: 0;
+          padding: 0 0 0 15px;
+          border: 0;
+          border-left: 1px solid #35566a;
+          align-content: center;
+        }
+        .modes {
+          margin: 0;
+        }
+        #frames {
+          gap: 4px;
+        }
+        #frames button {
+          flex-direction: column;
+          gap: 0;
+        }
+        #frames canvas {
+          max-width: 90%;
+        }
+      }
+      @media (max-width: 540px) {
+        main {
+          padding: 15px 12px;
+        }
+        header {
+          gap: 6px;
+        }
+        nav button {
+          padding: 7px 10px;
+          font-size: 14px;
+        }
+        .line {
+          gap: 10px;
+          margin: 12px 0;
+        }
+        .row,
+        .options,
+        .modes button {
+          font-size: 14px;
+        }
+        .panel {
+          border-radius: 12px;
+        }
+        aside {
+          gap: 8px;
+          padding: 11px;
+        }
+        .options {
+          padding-left: 6px;
+        }
+        #frames {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+        #frames button {
+          flex-direction: row;
+        }
+        #frames canvas {
+          width: 48%;
+          height: auto;
+        }
+        #state {
+          top: 6px;
+          left: 6px;
+          padding: 2px 6px;
+        }
+        p {
+          font-size: 14px;
+        }
+        .options label {
+          gap: 2px;
+        }
+        .modes {
+          flex-wrap: nowrap;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <small>DESIGN MASTER　 /　 2.5D</small>
+        <nav><a href="projection.html#iso">등각 타일</a><a href="projection.html#side">횡스크롤</a></nav>
+      </header>
+      <div class="line">
+        <h1>빙하 관측소</h1>
+        <nav aria-label="장면 설정">
+          <button id="day" aria-pressed="true">낮</button><button id="night" aria-pressed="false">밤</button
+          ><button id="reset">처음으로</button>
+        </nav>
+      </div>
+      <div class="panel">
+        <div class="scene">
+          <canvas
+            id="world"
+            width="1344"
+            height="800"
+            aria-label="얼음 위의 3D 관측 장치와 2D 탐사 로봇"
+          ></canvas
+          ><span id="state" hidden>항상 앞</span>
+          <div id="status" role="status">관측소를 불러오는 중입니다.</div>
+        </div>
+        <aside>
+          <div>
+            <div class="row">
+              <label for="travel">로봇 위치</label><output for="travel" id="position"></output>
+            </div>
+            <input type="range" id="travel" min="0" max="100" value="0" />
+            <div class="modes">
+              <button id="front">앞쪽</button><button id="side">옆길</button><button id="back">뒤쪽</button>
+            </div>
+            <div class="row"><label for="yaw">카메라 회전</label><output for="yaw" id="angle"></output></div>
+            <input type="range" id="yaw" min="0" max="360" value="20" />
+          </div>
+          <div class="options">
+            <label><input id="depth" type="checkbox" checked />깊이 검사</label>
+            <label><input id="shadow" type="checkbox" checked />접지 그림자</label>
+            <label><input id="guide" type="checkbox" />발 기준점 표시</label>
+          </div>
+        </aside>
+      </div>
+      <div id="frames" role="group" aria-label="화면에서 보는 로봇 방향 선택"></div>
+      <details>
+        <summary>가림과 방향 비교</summary>
+        <p>깊이 검사를 끄면 기둥 뒤에 있는 로봇도 보입니다.</p>
+        <p>카메라를 돌려도 로봇이 바라보는 곳은 같습니다. 화면 기준 방향만 달라집니다.</p>
+      </details>
+      <footer>
+        <small id="spec"></small>
+        <nav><a href="ranger.png">시트 PNG</a><a href="ranger.json">셀·피벗 JSON</a></nav>
+      </footer>
+    </main>
+    <script src="atlas.js"></script>
+    <script src="world.js"></script>
+    <script src="scene.js"></script>
+  </body>
+</html>

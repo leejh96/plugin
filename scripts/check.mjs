@@ -1,0 +1,127 @@
+import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs'
+import { join, relative, resolve, dirname, extname } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import assert from 'node:assert/strict'
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const text = (f) => readFileSync(join(root, f), 'utf8')
+const json = (f) => JSON.parse(text(f))
+const pkg = json('package.json')
+for (const host of ['codex', 'claude']) {
+  const plugin = json('.' + host + '-plugin/plugin.json')
+  for (const field of ['name', 'version', 'description']) assert.equal(plugin[field], pkg[field])
+  assert.ok(!plugin.mcpServers && !plugin.hooks, host + ' must not trigger a startup install')
+  const store = json(
+    host === 'codex' ? '.agents/plugins/marketplace.json' : '.claude-plugin/marketplace.json',
+  )
+  assert.equal(store.plugins[0].name, pkg.name)
+  assert.equal(store.name, 'design-master-local')
+  assert.equal(store.plugins[0].source.path ?? store.plugins[0].source, './')
+}
+for (const file of ['.mcp.json', 'mcp.json', 'hooks/hooks.json'])
+  assert.ok(!existsSync(join(root, file)), file)
+assert.equal(json('.claude-plugin/marketplace.json').plugins[0].version, pkg.version)
+for (const name of ['station', 'ranger']) {
+  const dir = 'examples/' + name + '/'
+  const report = json(dir + 'report.json')
+  assert.equal(report.passed, true)
+  assert.equal(report.reimport.triangles, report.source.triangles)
+  const asset = readFileSync(join(root, dir, 'asset.glb'))
+  assert.equal(asset.toString('ascii', 0, 4), 'glTF')
+  assert.equal(asset.readUInt32LE(8), asset.length)
+  assert.equal(report.export.bytes, asset.length)
+  assert.ok(existsSync(join(root, dir, report.input)))
+  for (const view of ['three-quarter', 'front', 'side', 'back']) {
+    const image = readFileSync(join(root, dir, view + '.png'))
+    assert.equal(image.readUInt32BE(0), 0x89504e47)
+  }
+}
+const names = readdirSync(join(root, 'skills')).filter((f) => statSync(join(root, 'skills', f)).isDirectory())
+assert.ok(names.length >= 48)
+for (const skill of [
+  '2-5d-design',
+  'isometric-design',
+  'billboard-design',
+  'depth-sorting',
+  'hybrid-rendering',
+  'sprite-baking',
+  'side-scroller-design',
+])
+  assert.ok(names.includes(skill), skill + ' missing')
+const director = text('skills/art-director/SKILL.md')
+// A user can enter through any UI skill without first loading the art director.
+for (const skill of [
+  'art-director',
+  'concept-art',
+  'style-guide',
+  'game-feel',
+  'game-ui-design',
+  'game-ux-design',
+  'hud-design',
+  'onboarding-design',
+  'ui-motion',
+  'accessibility',
+  'icon-design',
+  'design-review',
+  'visual-comparison',
+]) {
+  const entry = 'skills/' + skill + '/SKILL.md'
+  assert.ok(text(entry).includes('](../../knowledge/ui/copy.md)'), entry + ' missing UI copy guidance')
+}
+for (const skill of ['art-director', 'character-design', 'asset-validation', 'design-review', 'visual-comparison']) {
+  const entry = 'skills/' + skill + '/SKILL.md'
+  assert.ok(text(entry).includes('](../../knowledge/3d/character-surface.md)'), entry + ' missing character QA')
+}
+for (const skill of [
+  'art-director',
+  'style-guide',
+  'environment-design',
+  'foliage-design',
+  'level-art',
+  'camera-design',
+  'material-design',
+  'shader-design',
+  'animation-design',
+  'lighting-design',
+  'vfx-design',
+  'art-optimization',
+  'design-review',
+  'visual-comparison',
+]) {
+  const entry = 'skills/' + skill + '/SKILL.md'
+  assert.ok(text(entry).includes('](../../knowledge/3d/living-environment.md)'), entry + ' missing environment QA')
+}
+let links = 0,
+  docs = 0
+function walk(dir) {
+  for (const item of readdirSync(join(root, dir), { withFileTypes: true })) {
+    const file = join(dir, item.name)
+    if (item.isDirectory() && !['node_modules', 'out', '.git', '.playwright-mcp'].includes(item.name))
+      walk(file)
+    if (!item.isFile() || extname(item.name) !== '.md') continue
+    docs++
+    const str = text(file)
+    assert.ok(!str.includes('\uFFFD'), file)
+    for (const m of str.matchAll(/\]\(([^()\s]+)\)/g)) {
+      const ref = m[1].split('#')[0]
+      if (!ref || /^https?:\/\//.test(ref)) continue
+      const absolute = resolve(root, dirname(file), decodeURIComponent(ref))
+      assert.ok(
+        !relative(root, absolute).startsWith('..') && existsSync(absolute) && statSync(absolute).isFile(),
+        file + ' → ' + ref,
+      )
+      links++
+    }
+  }
+}
+for (const folder of names) {
+  const path = 'skills/' + folder + '/SKILL.md'
+  const content = text(path).replaceAll('\r\n', '\n')
+  const front = /^---\nname: ([a-z0-9-]+)\ndescription: "(.+)"\n---\n/.exec(content)
+  assert.equal(front?.[1], folder, path)
+  assert.ok(front[2].length < 1024 && front[2].length > 20, path)
+  if (folder !== 'art-director' && !['doctor', 'update'].includes(folder))
+    assert.ok(director.includes('../' + folder + '/SKILL.md'), folder + ' unreachable')
+}
+walk('.')
+console.log(names.length + ' skills, ' + docs + ' documents, ' + links + ' local links')
