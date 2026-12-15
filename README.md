@@ -1,16 +1,16 @@
 # Design Master
 
-Codex와 Claude Code에서 게임의 시각적 방향을 잡고, 캐릭터·환경·UI를 만들고, 실제 게임 화면을 검수하는 로컬 플러그인입니다. **0.13.1 팀 테스트판**입니다. 두 호스트가 48개 스킬을 공유합니다.
+Codex와 Claude Code에서 게임의 시각적 방향을 잡고, 캐릭터·환경·UI를 만들고, 실제 게임 화면을 검수하는 로컬 플러그인입니다. **0.14.0 팀 테스트판**입니다. 두 호스트가 48개 스킬을 공유합니다.
 
 [사용 도구](docs/TOOLS.md) · [실행 검증](docs/TESTING.md)
 
 ## 설치하기
 
-[설치 ZIP 다운로드](https://github.com/leejh96/plugin/releases/download/v0.13.1/design-master-0.13.1.zip) · [릴리스 및 체크섬](https://github.com/leejh96/plugin/releases/tag/v0.13.1)
+0.14.0은 [main 소스 ZIP](https://github.com/leejh96/plugin/archive/refs/heads/main.zip)을 내려받거나 이 저장소를 복제해 설치하세요. 기존 0.13.1 릴리스 ZIP에는 MCP 등록 설정이 없습니다.
 
-이전 버전의 파일이 섞이지 않도록 ZIP을 빈 폴더에 풀고 `design-master` 폴더에서 터미널을 엽니다. Windows에서는 `install.cmd`를 실행해 Codex, Claude Code 또는 둘 다 선택할 수 있습니다. 해당 CLI가 먼저 설치되어 있어야 합니다.
+이전 버전의 파일이 섞이지 않도록 ZIP을 빈 폴더에 풀고 `install.cmd`가 있는 폴더에서 터미널을 엽니다. Windows에서는 `install.cmd`를 실행해 Codex, Claude Code 또는 둘 다 선택할 수 있습니다. 해당 CLI가 먼저 설치되어 있어야 합니다.
 
-플러그인 폴더에서 사용하는 호스트의 명령만 실행합니다. 팀에 전달할 때는 숨김 폴더 `.agents`, `.codex-plugin`, `.claude-plugin`을 포함한 디렉터리 전체를 복사하세요. 설치 원본 폴더는 계속 유지합니다. 별도의 `npm install`은 필요 없습니다.
+플러그인 폴더에서 사용하는 호스트의 명령만 실행합니다. 팀에 전달할 때는 숨김 파일 `.mcp.json`과 폴더 `.agents`, `.codex-plugin`, `.claude-plugin`을 포함한 디렉터리 전체를 복사하세요. 설치 원본 폴더는 계속 유지합니다. 별도의 `npm install`은 필요 없습니다.
 
 **Codex**
 
@@ -18,6 +18,8 @@ Codex와 Claude Code에서 게임의 시각적 방향을 잡고, 캐릭터·환�
 codex plugin marketplace add .
 codex plugin add design-master@design-master-local
 ```
+
+Codex 플러그인 상세에서 `design-master-blender`와 `design-master-playwright`를 확인할 수 있습니다. 전역 설정에 중복 등록할 필요가 없습니다. 처음 사용하는 PC에서는 [서버별 설치와 진단](docs/TOOLS.md)을 진행하세요.
 
 **Claude Code**
 
@@ -62,12 +64,12 @@ claude plugin install design-master@design-master-local
 
 ## 무엇이 설치되나요
 
-기본 설치에는 스킬, 지식, 제작 도구, 두 MCP 연동 모듈과 버전 잠금 정보가 포함됩니다. 플러그인 로드 시 외부 서버를 설치하거나 실행하지 않습니다. 프로젝트 분석과 이미지 비교 등 로컬 스크립트에는 Node.js 20 이상이 필요합니다.
+기본 설치에는 스킬, 지식, 제작 도구, 두 MCP 연동 모듈과 버전 잠금 정보가 포함됩니다. Codex는 등록한 서버를 시작할 수 있습니다. 외부 패키지는 자동으로 설치하지 않습니다. 프로젝트 분석과 이미지 비교 등 로컬 스크립트에는 Node.js 20 이상이 필요합니다.
 
 - 읽기·기획·제공된 자료 검토는 추가 MCP 없이 진행합니다. 컨셉 이미지는 호스트의 생성 도구와 프로젝트의 에셋 규칙에 따릅니다. 해당 도구가 없을 때는 벡터 시안이나 단순 형태 모델을 이용합니다.
 - 실제 웹 게임 조작에는 Playwright MCP와 브라우저를 씁니다. 기존 Chrome·Edge를 찾고 필요할 때만 Chromium을 받습니다.
 - 3D 세션 작업에는 Blender 5.1 이상과 Git이 필요합니다. Blender Lab의 MCP 서버와 애드온을 전용 캐시에 설치하고, 작업할 때마다 별도 백그라운드 장면에서만 엽니다. 기존 Blender 창을 편집하지 않습니다.
-- 설치가 필요할 때 대상과 범위를 설명하고 동의 후 진행합니다. 도구가 없어도 독립적인 디자인 작업은 계속할 수 있습니다. 호스트에 상시 등록하는 MCP는 0개입니다. 두 연동 모듈이 요청을 처리하는 동안만 해당 공식 서버를 실행합니다.
+- 설치가 필요할 때 대상과 범위를 설명하고 동의 후 진행합니다. 도구가 없어도 독립적인 디자인 작업은 계속할 수 있습니다. Codex에서 MCP 도구를 직접 호출할 수 있습니다. Blender 장면은 처음 사용할 때 별도 프로세스에서 열립니다.
 
 [설치·진단·사용법](docs/TOOLS.md) · [Blender MCP 실행 권한과 한계](docs/BLENDER-MCP.md) · [에셋 렌더 및 GLB 검수](docs/BLENDER.md)
 

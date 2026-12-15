@@ -2,7 +2,7 @@
 
 ## 설계 기준
 
-플러그인 루트 한 곳을 [Codex 로컬 마켓플레이스](https://developers.openai.com/codex/plugins/build)와 [Claude Code 로컬 마켓플레이스](https://code.claude.com/docs/en/plugin-marketplaces)가 함께 가리킨다. 대상 호스트에서 실제로 설치를 검증한 `.codex-plugin/plugin.json` 및 `.claude-plugin/plugin.json`을 쓴다. 설치 시 실행되는 훅은 두지 않는다. 별도 서버 구현은 없다. 스크립트에서 MCP를 호출하는 편이 팀원의 첫 사용 전까지 외부 설치를 미루고, 호스트별 설정을 중복 변경하지 않는 데 적합했다.
+플러그인 루트 한 곳을 [Codex 로컬 마켓플레이스](https://developers.openai.com/codex/plugins/build)와 [Claude Code 로컬 마켓플레이스](https://code.claude.com/docs/en/plugin-marketplaces)가 함께 가리킨다. 대상 호스트에서 실제로 설치를 검증한 `.codex-plugin/plugin.json` 및 `.claude-plugin/plugin.json`을 쓴다. 설치 시 실행되는 훅은 두지 않는다. Codex에 등록한 두 서버와 CLI는 같은 실행 설정을 사용한다. Blender Lab의 버전을 갱신할 때는 `blmcp.tools_helpers.connection.get_connection_params`가 장면 요청마다 호출되는지 검증한다.
 
 [GameDev Agent Skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills)의 분야별 분리와 [Blender Game Skills](https://github.com/majidmanzarpour/blender-game-skills)의 실루엣 비교 방식을 조사했다. 이 프로젝트의 지침과 코드는 직접 작성했다. Blender는 임시 세션으로 동작하는 [Blender Lab](https://www.blender.org/lab/mcp-server/) 공식 서버를, 브라우저는 [Microsoft Playwright MCP](https://github.com/microsoft/playwright-mcp)를 사용한다. 두 프로그램의 소스와 실행 바이너리는 기본 배포에 포함하지 않는다. 설치 후 해당 패키지에 포함된 라이선스가 적용된다.
 

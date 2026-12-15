@@ -14,6 +14,20 @@ function temporary(t) {
   t.after(() => rmSync(tmp, { recursive: true }))
   return join(tmp, '임시 설정')
 }
+test('registered MCP launchers fail without installing missing dependencies', (t) => {
+  const home = temporary(t)
+  const { mcpServers } = JSON.parse(readFileSync('.mcp.json', 'utf8'))
+  for (const { args } of Object.values(mcpServers)) {
+    const res = spawnSync(process.execPath, args, {
+      encoding: 'utf8', timeout: 10000, env: { ...process.env, DESIGN_MASTER_HOME: home },
+    })
+    assert.equal(res.status, 1)
+    assert.match(res.stderr, /setup (playwright|blender)/)
+    assert.equal(res.stdout, '')
+    assert.ok(!existsSync(home))
+  }
+})
+
 test('no installs at startup, on denied setup or with malformed arguments', (t) => {
   const home = temporary(t)
   for (const [command, exit] of [

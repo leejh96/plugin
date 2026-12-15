@@ -27,9 +27,9 @@ node scripts/dm.mjs setup blender
 
 ## 두 MCP를 연결하는 방식
 
-[표준 입출력 클라이언트](../scripts/mcp-client.mjs)가 명령을 실행한 동안만 해당 공식 서버를 자식 프로세스로 호출한다. [초기화](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle), 도구 검색, 실행과 종료를 담당한다. 플러그인은 자체 서버를 추가하거나 호스트의 전역 설정을 바꾸지 않는다. 세션 시작 시 MCP가 자동으로 켜지지 않도록 정적 서버 등록은 비워 뒀다. 따라서 호스트의 MCP 목록에서 0개로 표시되어도 정상이다.
+Codex는 [플러그인 설정](../.mcp.json)에서 `design-master-blender`와 `design-master-playwright`를 읽는다. [실행기](../scripts/launch-mcp.mjs)는 기존 설치를 확인해 표준 입출력으로 연결한다. 설치 파일이 없으면 해당 서버만 연결되지 않는다. 위 절차에 따라 준비한 뒤 새 세션에서 확인한다.
 
-기존 호스트에서 도구를 직접 호출해야 하면 설치한 대상만 `node scripts/dm.mjs config playwright` 또는 `node scripts/dm.mjs config blender`로 실행 설정을 출력한다. 실행 경로가 로컬 절대 경로이므로 외부 공유나 저장소 커밋을 피한다. Codex에서는 command와 args를 [Codex MCP 설정](https://developers.openai.com/codex/mcp)에, Claude Code에서는 [Claude MCP 설정](https://code.claude.com/docs/en/mcp)에 맞춘다. 영구 등록은 자동 실행과 광범위한 도구 노출을 유발할 수 있어 기본 동작에서는 사용하지 않는다.
+전역 설정에 두 서버를 다시 추가하지 않는다. 기존 CLI도 [표준 입출력 클라이언트](../scripts/mcp-client.mjs)로 독립된 세션을 시작한다. CLI와 Codex의 열린 장면이나 브라우저 상태는 공유되지 않는다. 직접 호출한 브라우저의 기본 출력 위치는 시스템 임시 폴더의 세션별 하위 폴더다.
 
 ## 게임 화면에서 입력하고 결과 확인하기
 

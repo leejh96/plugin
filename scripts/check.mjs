@@ -10,7 +10,8 @@ const pkg = json('package.json')
 for (const host of ['codex', 'claude']) {
   const plugin = json('.' + host + '-plugin/plugin.json')
   for (const field of ['name', 'version', 'description']) assert.equal(plugin[field], pkg[field])
-  assert.ok(!plugin.mcpServers && !plugin.hooks, host + ' must not trigger a startup install')
+  assert.ok(!plugin.hooks, host + ' must not trigger a startup install')
+  if (host === 'codex') assert.equal(plugin.mcpServers, './.mcp.json')
   const store = json(
     host === 'codex' ? '.agents/plugins/marketplace.json' : '.claude-plugin/marketplace.json',
   )
@@ -18,7 +19,17 @@ for (const host of ['codex', 'claude']) {
   assert.equal(store.name, 'design-master-local')
   assert.equal(store.plugins[0].source.path ?? store.plugins[0].source, './')
 }
-for (const file of ['.mcp.json', 'mcp.json', 'hooks/hooks.json'])
+const { mcpServers } = json('.mcp.json')
+assert.deepEqual(Object.keys(mcpServers).sort(), ['design-master-blender', 'design-master-playwright'])
+for (const [name, entry] of Object.entries(mcpServers)) {
+  assert.equal(entry.command, 'node')
+  assert.equal(entry.cwd, '.')
+  assert.deepEqual(entry.args, ['./scripts/launch-mcp.mjs', name.slice('design-master-'.length)])
+  assert.ok(statSync(join(root, entry.args[0])).isFile())
+  assert.equal(entry.default_tools_approval_mode, 'prompt')
+  assert.equal(entry.required, false)
+}
+for (const file of ['mcp.json', 'hooks/hooks.json'])
   assert.ok(!existsSync(join(root, file)), file)
 assert.equal(json('.claude-plugin/marketplace.json').plugins[0].version, pkg.version)
 // Preview and QA tools must operate on user input without bundled artwork.

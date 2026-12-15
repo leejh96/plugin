@@ -1,5 +1,9 @@
 # 검증 기록과 재현 방법
 
+## 0.14.0 · Codex MCP 등록
+
+새 Codex 프로세스에서 플러그인 상세의 MCP 두 개와 각 도구 목록을 확인한다. 장면을 요청하기 전에는 백그라운드 Blender가 뜨지 않아야 한다. `design-master-blender`에서 `get_objects_summary`로 기본 큐브를 조회하고, `design-master-playwright`에서 `browser_navigate`로 `about:blank`를 연다. 서버 패키지가 없는 환경에서는 실행기가 설치를 시도하지 않는지 `npm run check`로 확인한다.
+
 ## 0.13.1 · 설치 파일 경량화
 
 스킬 48개, 제작 도구와 두 MCP 연동을 유지한다. 사용자 모델과 시트는 직접 지정한다. 테스트가 필요로 하는 도형, 픽셀과 브라우저 화면은 테스트를 실행할 때만 만든다. 시트 미리보기의 코드와 사용자가 내보낸 파일은 분리한다.
