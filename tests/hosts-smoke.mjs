@@ -46,7 +46,7 @@ async function listCodex() {
   const send = (msg) => child.stdin.write(JSON.stringify(msg) + '\n')
   const lines = createInterface({ input: child.stdout })
   try {
-    send({ id: 1, method: 'initialize', params: { clientInfo: { name: 'dm_check', version: '0.14.0' } } })
+    send({ id: 1, method: 'initialize', params: { clientInfo: { name: 'dm_check', version: '0.14.1' } } })
     for await (const line of lines) {
       const msg = JSON.parse(line)
       if (msg.error) throw Error(msg.error.message)

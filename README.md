@@ -1,12 +1,12 @@
 # Design Master
 
-Codex와 Claude Code에서 게임의 시각적 방향을 잡고, 캐릭터·환경·UI를 만들고, 실제 게임 화면을 검수하는 로컬 플러그인입니다. **0.14.0 팀 테스트판**입니다. 두 호스트가 48개 스킬을 공유합니다.
+Codex와 Claude Code에서 게임의 시각적 방향을 잡고, 캐릭터·환경·UI를 만들고, 실제 게임 화면을 검수하는 로컬 플러그인입니다. **0.14.1**입니다. 두 호스트가 48개 스킬을 공유합니다.
 
 [사용 도구](docs/TOOLS.md) · [실행 검증](docs/TESTING.md)
 
 ## 설치하기
 
-0.14.0은 [main 소스 ZIP](https://github.com/leejh96/plugin/archive/refs/heads/main.zip)을 내려받거나 이 저장소를 복제해 설치하세요. 기존 0.13.1 릴리스 ZIP에는 MCP 등록 설정이 없습니다.
+[Design Master 0.14.1 설치 ZIP](https://github.com/leejh96/plugin/releases/download/v0.14.1/design-master-0.14.1.zip) · [SHA-256 체크섬](https://github.com/leejh96/plugin/releases/download/v0.14.1/SHA256SUMS.txt) · [변경 이력](CHANGE_LOG.md)
 
 이전 버전의 파일이 섞이지 않도록 ZIP을 빈 폴더에 풀고 `install.cmd`가 있는 폴더에서 터미널을 엽니다. Windows에서는 `install.cmd`를 실행해 Codex, Claude Code 또는 둘 다 선택할 수 있습니다. 해당 CLI가 먼저 설치되어 있어야 합니다.
 
@@ -37,6 +37,7 @@ claude plugin install design-master@design-master-local
 | 디자인 방향 정하기 | “Design Master로 눈보라 속에서 찾기 쉬운 연구 기지 시안 세 가지를 같은 카메라에서 보여줘. 하나를 추천해 줘.” |
 | 화면 분석 | “지금 첨부한 플레이 화면에서 처음 5초에 어디를 봐야 할지 헷갈려. 수정 없이 원인만 짚어줘.” |
 | 캐릭터 제작 | “우리 모델 비율에 맞춰 극지 탐사 로봇을 만들어 줘. 원본과 GLB, 정면과 측면 비교를 남겨 줘.” |
+| [원본 대조와 3D 뷰어](knowledge/3d/character-match.md) | “정면 사진과 4면도를 참고해서 눈 모양과 턱선을 맞춰 줘. 수정 전후를 비교하고 최종 캐릭터는 HTML에서 직접 돌려 보고 싶어.” |
 | [자연 환경 제작·검수](knowledge/3d/living-environment.md) | “우리 숲 행성의 느낌을 살려 3D 호숫가를 만들어 줘. 나무가 다 자라거나 바람이 불어도 길이 트여 있는지, 저사양에서도 계절이 느껴지는지 확인해 줘.” |
 | [캐릭터 검수](knowledge/3d/character-surface.md) | “눈가와 입을 원본과 비교하고 뒷머리 틈도 확인해 줘. 걸을 때 모자 밑이나 옷 사이가 비는지도 봐 줘.” |
 | 화면 문구 줄이기 | “강화 화면에서 빼도 되는 글을 찾아줘. 재료가 부족할 때와 강화가 끝난 뒤도 봐줘.” |
