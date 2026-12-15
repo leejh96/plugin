@@ -1,9 +1,11 @@
 ---
 name: foliage-design
-description: "세계수처럼 성장하는 3D 나무의 뿌리·가지·잎과 숲·잔디·꽃·이끼의 군집, 빈 곳, 길 침범, 바람과 원거리 표현을 만들고 검수한다. Procedural tree growth, foliage density and instancing."
+description: "수종별 골격 시안과 실루엣 비교, 세계수처럼 성장하는 3D 나무의 뿌리·가지·잎과 숲·잔디·꽃·이끼의 군집, 빈 곳, 길 침범, 바람과 원거리 표현을 만들고 검수한다. Procedural tree growth, foliage density and instancing."
 ---
 
 # 식생을 묶어 심고 멀리서 검증하기
+
+서로 다른 수종을 만들거나 나무가 모두 같다는 피드백을 받으면 [종별 형태 비교](../../knowledge/3d/species-design.md)부터 한다. 기존 생성기를 손보기 전에 첫 갈림과 수관의 빈틈이 드러나는 시안을 직접 보고 고른다.
 
 큰 나무는 [줄기부터 수관까지](../../knowledge/3d/living-environment.md) 이어 만든다. 부모 가지의 곡선 위에서 갈라지는 위치와 방향을 얻고 굵기를 줄이며 자식 가지와 잎 무리를 잇는다. 어린 단계에서도 가지가 붙어 있어야 한다. 같은 나무를 아래·옆·뒤에서 보고 가지 사이의 의도한 여백과 벌어진 접합면을 구별한다.
 
