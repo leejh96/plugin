@@ -72,7 +72,7 @@ export async function withMcp(recipe, work, { cwd, timeout = 60000 } = {}) {
     const init = await request('initialize', {
       protocolVersion: '2025-11-25',
       capabilities: {},
-      clientInfo: { name: 'design-master', version: '0.14.1' },
+      clientInfo: { name: 'design-master', version: '0.15.1' },
     })
     if (
       !['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'].includes(init.protocolVersion) ||

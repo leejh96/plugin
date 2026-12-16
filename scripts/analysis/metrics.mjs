@@ -71,7 +71,7 @@ function describe({ width, height, data }, alpha) {
   return result
 }
 
-export function compare(before, after, { threshold = 12, alpha = 128, matte = '20242b', pair, region } = {}) {
+function validateCompareOptions({ threshold, alpha, matte }) {
   for (const [key, n, min] of [
     ['threshold', threshold, 0],
     ['alpha', alpha, 1],
@@ -79,50 +79,40 @@ export function compare(before, after, { threshold = 12, alpha = 128, matte = '2
     if (!Number.isInteger(n) || n < min || n > 255)
       throw new Error(key + ' must be an integer ' + min + '..255')
   }
-  const rgb = parseColor(matte)
-  const metrics = {
-    options: { threshold, alpha, matte: '#' + Buffer.from(rgb).toString('hex') },
-    before: describe(before, alpha),
-    after: describe(after, alpha),
-    difference: null,
-    silhouetteIoU: null,
-    warnings: [],
-  }
-  if (pair) {
-    if (pair.length !== 2) throw new Error('Use --contrast RRGGBB,RRGGBB')
-    metrics.contrast = { colors: pair, ratio: contrast(...pair) }
-  }
+  return parseColor(matte)
+}
+
+function validateRegion(region, width, height) {
+  if (region === undefined) return null
+  if (!Array.isArray(region) || region.length !== 4 || !region.every(Number.isSafeInteger))
+    throw new Error('Use --region x,y,width,height')
+  const [x, y, w, h] = region
+  if (x < 0 || y < 0 || w < 1 || h < 1 || x + w > width || y + h > height)
+    throw new Error('--region must fit inside the reference image')
+  return { x, y, width: w, height: h }
+}
+
+function scanDifference(before, after, { threshold, alpha, rgb, box, withDiff }) {
   const { width, height, data: a } = before
-  if (region !== undefined) {
-    if (!Array.isArray(region) || region.length !== 4 || !region.every(Number.isSafeInteger))
-      throw new Error('Use --region x,y,width,height')
-    const [x, y, w, h] = region
-    if (x < 0 || y < 0 || w < 1 || h < 1 || x + w > width || y + h > height)
-      throw new Error('--region must fit inside the reference image')
-    metrics.options.region = { x, y, width: w, height: h }
-  }
   const b = after.data
-  const comparableMask = metrics.before.mask === 'partial' && metrics.after.mask === 'partial'
-  if (!comparableMask)
-    metrics.warnings.push(
-      '한쪽 이상의 알파 마스크가 비었거나 화면 전체를 채웁니다. 실루엣 겹침을 계산하지 않았습니다.',
-    )
-  if (width !== after.width || height !== after.height) {
-    metrics.warnings.push('해상도가 다릅니다. 강제 확대 없이 개별 통계만 표시합니다.')
-    return { metrics, diff: null }
-  }
-  const data = Buffer.allocUnsafe(a.length)
-  const box = metrics.options.region
-  let inside = 0, firstOutside = null
+  const data = withDiff ? Buffer.allocUnsafe(a.length) : null
+  let inside = 0,
+    firstOutside = null
   let changed = 0,
     error = 0,
+    visibleA = 0,
+    visibleB = 0,
     intersection = 0,
     union = 0
-  for (let i = 0; i < data.length; i += 4) {
+  for (let i = 0; i < a.length; i += 4) {
     const opacityA = a[i + 3],
       opacityB = b[i + 3]
-    if (opacityA >= alpha && opacityB >= alpha) intersection++
-    if (opacityA >= alpha || opacityB >= alpha) union++
+    const visA = opacityA >= alpha
+    const visB = opacityB >= alpha
+    if (visA) visibleA++
+    if (visB) visibleB++
+    if (visA && visB) intersection++
+    if (visA || visB) union++
     let maxDelta = 0
     for (let c = 0; c < 3; c++) {
       const x = Math.round((a[i + c] * opacityA + rgb[c] * (255 - opacityA)) / 255)
@@ -135,22 +125,81 @@ export function compare(before, after, { threshold = 12, alpha = 128, matte = '2
     if (hot) {
       changed++
       if (box) {
-        const x = (i / 4) % width, y = Math.floor(i / 4 / width)
+        const x = (i / 4) % width,
+          y = Math.floor(i / 4 / width)
         if (x >= box.x && x < box.x + box.width && y >= box.y && y < box.y + box.height) inside++
         else firstOutside ??= { x, y }
       }
     }
-    data[i] = hot ? 255 : 21
-    data[i + 1] = hot ? 116 : 28
-    data[i + 2] = hot ? 59 : 41
-    data[i + 3] = 255
+    if (data) {
+      data[i] = hot ? 255 : 21
+      data[i + 1] = hot ? 116 : 28
+      data[i + 2] = hot ? 59 : 41
+      data[i + 3] = 255
+    }
   }
-  metrics.difference = {
+  const totalPixels = width * height
+  const comparableMask = visibleA > 0 && visibleA < totalPixels && visibleB > 0 && visibleB < totalPixels
+  const difference = {
     changedPixels: changed,
-    changedRatio: changed / (width * height),
-    meanAbsoluteChannelDelta: error / (3 * width * height),
+    changedRatio: changed / totalPixels,
+    meanAbsoluteChannelDelta: error / (3 * totalPixels),
   }
-  if (box) metrics.difference.region = { inside, outside: changed - inside, firstOutside }
-  if (comparableMask) metrics.silhouetteIoU = intersection / union
-  return { metrics, diff: { width, height, data } }
+  if (box) difference.region = { inside, outside: changed - inside, firstOutside }
+  const silhouetteIoU = comparableMask ? intersection / union : null
+  return { difference, silhouetteIoU, diff: data ? { width, height, data } : null }
+}
+
+export function compareMetrics(before, after, { threshold = 12, alpha = 128, matte = '20242b', region } = {}) {
+  const rgb = validateCompareOptions({ threshold, alpha, matte })
+  const box = validateRegion(region, before.width, before.height)
+  if (before.width !== after.width || before.height !== after.height) {
+    return { difference: null, silhouetteIoU: null }
+  }
+  const { difference, silhouetteIoU } = scanDifference(before, after, {
+    threshold,
+    alpha,
+    rgb,
+    box,
+    withDiff: false,
+  })
+  return { difference, silhouetteIoU }
+}
+
+export function compare(before, after, { threshold = 12, alpha = 128, matte = '20242b', pair, region } = {}) {
+  const rgb = validateCompareOptions({ threshold, alpha, matte })
+  const metrics = {
+    options: { threshold, alpha, matte: '#' + Buffer.from(rgb).toString('hex') },
+    before: describe(before, alpha),
+    after: describe(after, alpha),
+    difference: null,
+    silhouetteIoU: null,
+    warnings: [],
+  }
+  if (pair) {
+    if (pair.length !== 2) throw new Error('Use --contrast RRGGBB,RRGGBB')
+    metrics.contrast = { colors: pair, ratio: contrast(...pair) }
+  }
+  const { width, height } = before
+  const box = validateRegion(region, width, height)
+  if (box) metrics.options.region = box
+  const comparableMask = metrics.before.mask === 'partial' && metrics.after.mask === 'partial'
+  if (!comparableMask)
+    metrics.warnings.push(
+      '한쪽 이상의 알파 마스크가 비었거나 화면 전체를 채웁니다. 실루엣 겹침을 계산하지 않았습니다.',
+    )
+  if (width !== after.width || height !== after.height) {
+    metrics.warnings.push('해상도가 다릅니다. 강제 확대 없이 개별 통계만 표시합니다.')
+    return { metrics, diff: null }
+  }
+  const { difference, silhouetteIoU, diff } = scanDifference(before, after, {
+    threshold,
+    alpha,
+    rgb,
+    box,
+    withDiff: true,
+  })
+  metrics.difference = difference
+  metrics.silhouetteIoU = silhouetteIoU
+  return { metrics, diff }
 }

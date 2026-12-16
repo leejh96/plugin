@@ -35,7 +35,15 @@ assert.equal(json('.claude-plugin/marketplace.json').plugins[0].version, pkg.ver
 // Preview and QA tools must operate on user input without bundled artwork.
 for (const item of ['examples', 'templates/design/ice-brief.html'])
   assert.ok(!existsSync(join(root, item)), item + ' must stay out of the plugin')
-for (const item of ['scripts/hybrid/preview.html', 'scripts/hybrid/viewer.js', 'scripts/analysis/grove.mjs'])
+for (const item of [
+  'scripts/hybrid/preview.html',
+  'scripts/hybrid/viewer.js',
+  'scripts/analysis/grove.mjs',
+  'scripts/analysis/frame-times.mjs',
+  'scripts/analysis/continuity.mjs',
+  'knowledge/performance.md',
+  'knowledge/3d/viewer-qa.md',
+])
   assert.ok(statSync(join(root, item)).isFile(), item + ' missing')
 const names = readdirSync(join(root, 'skills')).filter((f) => statSync(join(root, 'skills', f)).isDirectory())
 assert.ok(names.length >= 48)
@@ -50,6 +58,13 @@ for (const skill of [
 ])
   assert.ok(names.includes(skill), skill + ' missing')
 const director = text('skills/art-director/SKILL.md')
+// A user can enter through any design skill without first loading the art director.
+const designSkills = names.filter((skill) => !['doctor', 'setup', 'update'].includes(skill))
+assert.ok(designSkills.length >= 45)
+for (const skill of designSkills) {
+  const entry = 'skills/' + skill + '/SKILL.md'
+  assert.ok(text(entry).includes('](../../knowledge/review.md)'), entry + ' missing common review guidance')
+}
 // A user can enter through any UI skill without first loading the art director.
 for (const skill of [
   'art-director',
@@ -68,6 +83,7 @@ for (const skill of [
 ]) {
   const entry = 'skills/' + skill + '/SKILL.md'
   assert.ok(text(entry).includes('](../../knowledge/ui/copy.md)'), entry + ' missing UI copy guidance')
+  assert.ok(text(entry).includes('](../../knowledge/ui/visual.md)'), entry + ' missing UI visual guidance')
 }
 for (const skill of ['art-director', 'character-design', 'asset-validation', 'design-review', 'visual-comparison']) {
   const entry = 'skills/' + skill + '/SKILL.md'
@@ -91,6 +107,32 @@ for (const skill of [
 ]) {
   const entry = 'skills/' + skill + '/SKILL.md'
   assert.ok(text(entry).includes('](../../knowledge/3d/living-environment.md)'), entry + ' missing environment QA')
+}
+assert.ok(text('knowledge/review.md').includes('](performance.md)'), 'knowledge/review.md missing performance link')
+assert.ok(
+  text('templates/reports/review.md').includes('](../../knowledge/performance.md)'),
+  'templates/reports/review.md missing performance link',
+)
+for (const skill of [
+  'art-optimization',
+  'game-ui-design',
+  'game-ux-design',
+  'hud-design',
+  'ui-motion',
+  'game-feel',
+  'design-review',
+]) {
+  const entry = 'skills/' + skill + '/SKILL.md'
+  assert.ok(text(entry).includes('](../../knowledge/performance.md)'), entry + ' missing performance QA link')
+}
+assert.ok(text('knowledge/performance.md').includes('](3d/viewer-qa.md)'), 'knowledge/performance.md missing viewer QA link')
+assert.ok(
+  text('templates/reports/review.md').includes('](../../knowledge/3d/viewer-qa.md)'),
+  'templates/reports/review.md missing viewer QA link',
+)
+for (const skill of ['character-design', 'asset-validation', 'visual-comparison', 'design-review', 'art-optimization']) {
+  const entry = 'skills/' + skill + '/SKILL.md'
+  assert.ok(text(entry).includes('](../../knowledge/3d/viewer-qa.md)'), entry + ' missing viewer QA link')
 }
 let links = 0,
   docs = 0

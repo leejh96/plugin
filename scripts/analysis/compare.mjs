@@ -1,11 +1,11 @@
-import { closeSync, fstatSync, mkdirSync, openSync, readSync, realpathSync, writeFileSync } from 'node:fs'
+import { closeSync, existsSync, fstatSync, mkdirSync, openSync, readSync, realpathSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { decodePng, encodePng, MAX_BYTES } from './png.mjs'
 import { compare } from './metrics.mjs'
 import { renderReport } from './report.mjs'
-export { compare }
+export { compare, readPng }
 
 const usage =
   'node compare.mjs before.png after.png --out NEW_DIR [--threshold 12] [--alpha 128] [--matte 20242b] [--contrast ffffff,20242b] [--region x,y,width,height]'
@@ -70,7 +70,11 @@ function main() {
   )
 }
 
-if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (
+  process.argv[1] &&
+  existsSync(process.argv[1]) &&
+  realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))
+) {
   try {
     main()
   } catch (error) {
