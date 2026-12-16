@@ -7,7 +7,7 @@ description: "게임 화면 수정 전후, 캐릭터 시안과 렌더, 건물이
 
 요청한 변화(플레이 과제·의도)와 그대로 유지할 특징, 통과 조건을 [공통 검수 기준](../../knowledge/review.md)에 따라 먼저 나눈다. 예를 들어 '볼을 줄이되 눈의 위치와 귀 높이는 유지'라고 적는다. 비교 전용 요청이면 원본이나 게임 코드를 바꾸지 않는다. 두 출력물을 직접 열어 의도와 어긋나는 반례와 의도치 않은 인접 회귀부터 찾는다.
 
-캐릭터가 원본과 다르게 보이면 [방향별 기준점과 겹쳐 보기](../../knowledge/3d/character-match.md)를 적용한다. 원본과 이전·수정 모델을 같은 조건에서 비교하고, 위치를 검증할 부위 자체를 정렬 기준으로 삼지 않는다. 드래그 3D 뷰어의 회전 중 소실과 드래그·멈춤·복원 지연 후 같은 시점 비교는 [3D 뷰어 검수](../../knowledge/3d/viewer-qa.md)와 [연속성 비교기](../../scripts/analysis/continuity.mjs)를 따른다.
+캐릭터가 원본과 다르게 보이면 [방향별 기준점과 재질 진단](../../knowledge/3d/character-match.md)을 적용한다. 원본과 이전·수정 모델을 같은 조건에서 비교하고, 위치를 검증할 부위 자체를 정렬 기준으로 삼지 않으며 머리·피부·천·가죽·금속의 원인 분리와 반출 검증을 함께 본다. 새 디자인의 두 후보를 선입견 없이 견줄 때는 [미적 판단과 독창성](../../knowledge/art-styles/critique.md)과 [블라인드 비교기](../../scripts/analysis/critique.mjs)를 쓴다. 드래그 3D 뷰어의 회전 중 소실과 드래그·멈춤·복원 지연 후 같은 시점 비교는 [3D 뷰어 검수](../../knowledge/3d/viewer-qa.md)와 [연속성 비교기](../../scripts/analysis/continuity.mjs)를 따른다.
 
 ## 대조군 만들기
 
@@ -41,7 +41,10 @@ UI 변경은 [UI 시각 완성도](../../knowledge/ui/visual.md)와 [문구 검�
 node scripts/analysis/compare.mjs "front-v1.png" "front-v2.png" --out "review/front-01"
 node scripts/analysis/compare.mjs "hud-a.png" "hud-b.png" --out "review/hud-01" --region 200,64,40,32
 node scripts/analysis/compare.mjs "shop-a.png" "shop-b.png" --out "review/shop-01" --threshold 4 --matte 1e2731 --contrast eef6ff,1e2731
+node scripts/analysis/critique.mjs "option-a.png" "option-b.png" --out "review/blind-01" --reference "ref.png"
 ```
+
+- `critique.mjs`는 같은 해상도의 두 후보 PNG(와 선택적 `--reference`)를 무작위 순서로 배치한 오프라인 블라인드 비교 화면(`critique.html`)을 새 폴더에 만든다. 파일명·경로·PNG 메타데이터·점수·자동 합격·네트워크 요청을 HTML에 넣지 않으며, 대응표는 별도 `key.json`에 저장한다. 원본 크기 동기 확대, 나란히 보기, 같은 자리 전환, 좌우 교환, 작은 화면과 키보드 조작으로 [미적 판단과 독창성](../../knowledge/art-styles/critique.md)을 먼저 판단한 뒤 필요할 때만 `key.json`을 연다. `key.json`에는 로컬 절대 경로와 원본 파일명이 남으므로 공유 시 `critique.html`만 전달하고 `key.json`은 분리 보관한다. PNG 메타데이터만 제거될 뿐 이미지 픽셀 내부에 그려진 이름·제목·워터마크는 그대로 노출되므로 캡처 전에 내부 식별 표식을 가려야 한다. 또한 제작자가 직접 열어 순서를 섞어 보는 자체 검수는 이미 구조를 기억하고 있어 완전한 독립 블라인드 심사가 아니므로, 자체 재검을 독립 심사로 표기하지 말고 필요 시 별도 검토자에게 `critique.html`만 건네 판단을 받는다.
 
 - `report.html`은 기준, 결과, 차이와 나란히 보기를 전환하는 오프라인 보고서다. 원본 파일명과 화면 내용이 들어가므로 외부 공유 전 확인한다. 판정할 때는 원본 크기도 확인한다.
 - `metrics.json`에는 원시 수치와 옵션, 경고가 있다. `diff.png`의 주황색은 변경된 픽셀이다. 해상도가 다르면 차이 이미지와 두 프레임 간 수치 비교를 생략한다.

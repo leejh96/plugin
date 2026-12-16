@@ -1,6 +1,6 @@
 {
   "name": "design-master",
-  "version": "0.15.1",
+  "version": "0.17.0",
   "description": "게임의 시안부터 플레이 검수까지. 2D·2.5D·3D 캐릭터, 건축, 환경, UX와 렌더 비교를 지원합니다.",
   "author": {
     "name": "Design Master"

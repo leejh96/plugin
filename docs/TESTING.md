@@ -1,5 +1,9 @@
 # 검증 기록과 재현 방법
 
+## 0.16.0 · 미적 판단·캐릭터 재질 대조와 블라인드 비교
+
+새 디자인의 미적 판단·독창성 반증 기준([미적 판단과 독창성](../knowledge/art-styles/critique.md)), 캐릭터의 머리·피부·천·가죽·금속 재질 재현과 카메라 고정 원인 분리([캐릭터 원본 대조](../knowledge/3d/character-match.md)), 그리고 로컬 블라인드 비교 도구([블라인드 비교기](../scripts/analysis/critique.mjs))를 `npm run check`와 `npm test`로 검증한다. 테스트 입력 PNG와 생성물은 실행 시 임시 폴더에서만 만들며 플러그인에 포함하지 않는다.
+
 ## 0.14.1 · 캐릭터 원본 대조와 뷰어 회귀 검사
 
 사용자가 제공한 자료나 별도 시험용 모델로 [대조 절차](../knowledge/3d/character-match.md)를 확인한다. 테스트 입력과 생성물을 플러그인에 포함하지 않는다.
@@ -27,6 +31,8 @@ npm run check
 npm run test:hosts
 node scripts/analysis/frame-times.mjs run.json
 node scripts/analysis/continuity.mjs moving.png paused.png restored.png
+node scripts/analysis/critique.mjs option-a.png option-b.png --out review/blind-01
+node scripts/analysis/critique.mjs option-a.png option-b.png --reference ref.png --out review/blind-02
 ```
 
 ### 프레임 시간 요약 도구와 짧은 표본의 한계
@@ -54,6 +60,21 @@ node scripts/analysis/continuity.mjs moving.png paused.png restored.png --region
 
 출력은 `files`, `dimensions`, `options`(`threshold`, `region`), `pairs`(`movingVsPaused`, `pausedVsRestored`, `movingVsRestored` 각각의 `changedPixels`, `changedRatio`, `meanAbsoluteChannelDelta`, `silhouetteIoU`, `region`)만 담은 JSON 요약이며 자동 합격·등급을 부여하지 않는다. 중간만 소실됐거나 복원 지연 후 뒤늦게 바뀌는 패턴을 빠르게 좁히는 보조 수단으로 쓰고, 최종 통과 여부는 반드시 실제 세 화면을 원본 크기로 열어 눈으로 확인한다.
 
+### 블라인드 비교 도구와 익명성 검증
+
+[미적 판단과 독창성](../knowledge/art-styles/critique.md)에서 두 구조 대안을 선입견 없이 비교할 때 [블라인드 비교기](../scripts/analysis/critique.mjs)를 사용한다. `npm run check`와 `npm test`에 `tests/critique.test.mjs`가 포함된다. 두 후보 PNG와 선택적 `--reference` PNG는 모두 같은 해상도의 인터레이스 없는 정지 PNG(각 80 MiB 이하)여야 하며, `--out`에는 존재하지 않는 새 폴더를 지정한다.
+
+```sh
+node scripts/analysis/critique.mjs option-a.png option-b.png --out review/blind-01
+node scripts/analysis/critique.mjs option-a.png option-b.png --reference ref.png --out review/blind-02
+```
+
+- 출력 폴더에는 로컬 오프라인 비교 화면(`critique.html`)과 별도 대응표(`key.json`)만 생성된다. 기존 폴더나 파일은 덮어쓰지 않으며, 입력 PNG는 읽기 전용으로 보존된다.
+- 후보 `A`·`B`의 배치는 무작위로 섞이고, 모든 이미지는 `encodePng`로 재인코딩해 PNG 텍스트·EXIF 등 메타데이터를 제거한다. HTML에는 파일 이름·경로·메타데이터·점수·자동 합격·네트워크 요청을 넣지 않는다.
+- 브라우저에서 `critique.html`을 열어 원본 크기(100%) 동기 확대·이동, 나란히 보기(`1`), 같은 자리 전환(`2`·`T`), 좌우 교환(`S`), 참고 표시(`R`), 작은 화면 반응형 배치와 키보드 조작으로 판단을 마친 뒤 필요할 때만 `key.json`을 확인한다.
+- `tests/critique.test.mjs`는 생성 PNG로 정상 생성(2장 및 `--reference` 포함), 해상도 불일치·손상 파일·잘못된 옵션·기존 폴더 충돌 오류, 파일명·경로·`tEXt` 메타데이터 비노출(익명성), 주입한 두 순서 검증, 입력 PNG 해시 보존을 검증한다.
+- Playwright가 설치된 환경에서는 `npm run test:critique`로 오프라인 Chromium에서 320×568 맞춤 비잘림, 나란히 보기 `flip-bar` 숨김, 1280×810 세 장 확대 중심 동기 유지(`S` → `200%` → 방향키 → `2`), `후보 B → 참고 → 참고 해제` 복귀, 맞춤에서 `-` 축소와 `Ctrl`/`Alt`/`Meta` 단축키 보존을 검증한다.
+
 호스트 테스트는 두 CLI가 모두 있는 환경에서 임시 설정 폴더를 만든다. 테스트 경로는 출력에 표시된다. 실제 계정 로그인이나 유료 LLM 요청은 사용하지 않는다.
 
 [필요한 도구 설정](TOOLS.md)을 마친 뒤 브라우저와 GLB 통합을 확인한다. Three.js 경로는 신뢰하는 로컬 패키지 디렉터리로 바꾼다. 테스트 서버는 그 폴더에서 필요한 모듈만 읽고 로컬 임시 포트에서 실행한다.
@@ -61,6 +82,7 @@ node scripts/analysis/continuity.mjs moving.png paused.png restored.png --region
 ```sh
 npm run test:browser
 npm run test:hybrid
+npm run test:critique
 node tests/three-smoke.mjs ../game/node_modules/three
 ```
 

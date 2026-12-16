@@ -1,12 +1,12 @@
 # Design Master
 
-Codex와 Claude Code에서 게임의 시각적 방향을 잡고, 캐릭터·환경·UI를 만들고, 실제 게임 화면을 검수하는 로컬 플러그인입니다. 현재 소스 버전은 **0.15.1**입니다. 두 호스트가 48개 스킬을 공유합니다.
+Codex와 Claude Code에서 게임의 시각적 방향을 잡고, 캐릭터·환경·UI를 만들고, 실제 게임 화면을 검수하는 로컬 플러그인입니다. 현재 소스 버전은 **0.17.0**입니다. 두 호스트가 48개 스킬을 공유합니다.
 
 [사용 도구](docs/TOOLS.md) · [실행 검증](docs/TESTING.md)
 
 ## 설치하기
 
-[Design Master 0.15.1 설치 ZIP](https://github.com/leejh96/plugin/releases/download/v0.15.1/design-master-0.15.1.zip) · [SHA-256 체크섬](https://github.com/leejh96/plugin/releases/download/v0.15.1/SHA256SUMS.txt) · [변경 이력](CHANGE_LOG.md)
+[Design Master 0.17.0 설치 ZIP](https://github.com/leejh96/plugin/releases/download/v0.17.0/design-master-0.17.0.zip) · [SHA-256 체크섬](https://github.com/leejh96/plugin/releases/download/v0.17.0/SHA256SUMS.txt) · [변경 이력](CHANGE_LOG.md)
 
 이전 버전의 파일이 섞이지 않도록 ZIP을 빈 폴더에 풀고 `install.cmd`가 있는 폴더에서 터미널을 엽니다. Windows에서는 `install.cmd`를 실행해 Codex, Claude Code 또는 둘 다 선택할 수 있습니다. 해당 CLI가 먼저 설치되어 있어야 합니다.
 

@@ -41,6 +41,8 @@ for (const item of [
   'scripts/analysis/grove.mjs',
   'scripts/analysis/frame-times.mjs',
   'scripts/analysis/continuity.mjs',
+  'scripts/analysis/critique.mjs',
+  'knowledge/art-styles/critique.md',
   'knowledge/performance.md',
   'knowledge/3d/viewer-qa.md',
 ])
@@ -134,6 +136,36 @@ for (const skill of ['character-design', 'asset-validation', 'visual-comparison'
   const entry = 'skills/' + skill + '/SKILL.md'
   assert.ok(text(entry).includes('](../../knowledge/3d/viewer-qa.md)'), entry + ' missing viewer QA link')
 }
+assert.ok(text('knowledge/art-styles/critique.md').includes('](../review.md)'), 'critique.md missing common review link')
+assert.ok(text('knowledge/art-styles/critique.md').includes('](../ui/visual.md)'), 'critique.md missing UI visual link')
+assert.ok(
+  text('knowledge/art-styles/critique.md').includes('](../../scripts/analysis/critique.mjs)'),
+  'critique.md missing blind critique tool link',
+)
+assert.ok(
+  text('templates/reports/review.md').includes('](../../knowledge/art-styles/critique.md)'),
+  'templates/reports/review.md missing aesthetic critique link',
+)
+assert.ok(
+  text('templates/reports/review.md').includes('](../../knowledge/3d/character-match.md)'),
+  'templates/reports/review.md missing character match link',
+)
+assert.ok(
+  text('templates/reports/review.md').includes('](../../scripts/analysis/critique.mjs)'),
+  'templates/reports/review.md missing blind critique tool link',
+)
+for (const skill of ['art-director', 'concept-art', 'style-guide', 'design-review', 'visual-comparison']) {
+  const entry = 'skills/' + skill + '/SKILL.md'
+  assert.ok(text(entry).includes('](../../knowledge/art-styles/critique.md)'), entry + ' missing aesthetic critique link')
+}
+for (const skill of ['art-director', 'character-design', 'material-design', 'design-review', 'visual-comparison']) {
+  const entry = 'skills/' + skill + '/SKILL.md'
+  assert.ok(text(entry).includes('](../../knowledge/3d/character-match.md)'), entry + ' missing character match link')
+}
+assert.ok(
+  text('skills/visual-comparison/SKILL.md').includes('](../../scripts/analysis/critique.mjs)'),
+  'skills/visual-comparison/SKILL.md missing blind critique tool link',
+)
 let links = 0,
   docs = 0
 function walk(dir) {
