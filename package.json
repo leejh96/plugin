@@ -1,6 +1,6 @@
 {
   "name": "design-master",
-  "version": "0.18.0",
+  "version": "0.19.0",
   "description": "웹·앱·게임·개발 도구의 시안 설계, UI와 2D·2.5D·3D 제작, 정밀 수정과 실행 화면 검수를 지원합니다.",
   "private": true,
   "type": "module",
@@ -9,7 +9,7 @@
   },
   "scripts": {
     "check": "node scripts/check.mjs && npm test",
-    "test": "node --test tests/analysis.test.mjs tests/blender-mcp.test.mjs tests/project.test.mjs tests/runtime.test.mjs tests/hybrid.test.mjs tests/grove.test.mjs tests/frame-times.test.mjs tests/continuity.test.mjs tests/critique.test.mjs tests/dom.test.mjs tests/copy.test.mjs tests/regions.test.mjs tests/package.test.mjs",
+    "test": "node --test tests/batch.test.mjs tests/directions.test.mjs tests/analysis.test.mjs tests/blender-mcp.test.mjs tests/project.test.mjs tests/runtime.test.mjs tests/hybrid.test.mjs tests/grove.test.mjs tests/frame-times.test.mjs tests/continuity.test.mjs tests/critique.test.mjs tests/dom.test.mjs tests/copy.test.mjs tests/regions.test.mjs tests/package.test.mjs",
     "doctor": "node scripts/dm.mjs doctor",
     "test:hosts": "node tests/hosts-smoke.mjs",
     "test:product": "node tests/product-smoke.mjs",

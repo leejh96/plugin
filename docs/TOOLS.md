@@ -4,6 +4,8 @@
 
 ## 첫 사용
 
+디자인 작업에 따라 [여러 조건에서 시안 비교](DIRECTIONS.md), [문구·장식의 반복 위치 확인](INVENTORY.md), [수정 요청별 일괄 검사](BATCH.md)를 고른다. PNG 검사는 Node.js만 필요하며 웹에서 실제 조작과 표시 상태를 확인할 때 Playwright를 쓴다.
+
 ```sh
 node scripts/dm.mjs doctor
 node scripts/dm.mjs setup playwright

@@ -14,6 +14,9 @@ const hostFiles = [
   ...filesIn('tests', 'package.test.mjs runtime.test.mjs hosts-smoke.mjs'),
 ]
 const common = [
+  ...filesIn('docs', 'BATCH.md DIRECTIONS.md INVENTORY.md'),
+  ...filesIn('scripts/analysis', 'batch.mjs directions.mjs inventory.mjs manifest.mjs'),
+  ...filesIn('tests', 'batch.test.mjs directions.test.mjs'),
   'README.md', 'CHANGE_LOG.md', 'package.json',
   ...filesIn('docs', 'BLENDER-MCP.md BLENDER.md COPY.md DEVELOPMENT.md DOM.md PACKAGING.md REGIONS.md TESTING.md TOOLS.md'),
   ...filesIn('integrations/blender', 'index.mjs addon.py session.py requirements.txt'),

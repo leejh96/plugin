@@ -150,6 +150,20 @@ const focusSteps = [
   { expect: 'S_OUTSIDE' },
 ]
 const server = createServer((req, res) => {
+  if (req.url === '/inventory') return res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(`
+    <!doctype html><style>
+      article,section{border-radius:20px;background:#eee;min-height:80px}
+      article{background:linear-gradient(red,blue);box-shadow:0 0 3px black}
+      small{text-transform:uppercase}
+    </style>
+    <article><section><small>overview</small>
+      <p>아래 버튼을 눌러 제출하세요</p><div>제출</div><button>제출</button>
+    </section></article>
+    <input value="PRIVATE"><form><input name="childNodes" hidden></form>
+    <div contenteditable><span>CLICK HERE</span></div>
+    <div style="height:0;overflow:hidden"><p style="background:linear-gradient(red,blue)">CLICK HERE</p></div>
+    <div style="opacity:0"><span>제출</span></div><p style="position:absolute;top:900px">제출</p>
+    <script>document.body.append(...Array.from({length:2600},()=>document.createElement('br')))</script>`)
   if (req.url === '/edge') return res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(`
     <!doctype html><style>
       body{margin:0}
@@ -202,6 +216,20 @@ server.listen(0, '127.0.0.1')
 await once(server, 'listening')
 try {
   const baseUrl = 'http://127.0.0.1:' + server.address().port
+  const audit = await capture(recipe, plan(baseUrl + '/inventory', '390x844', [
+    { inventory: 'first' },
+  ]), join(out, 'inventory'))
+  const { signals, truncated } = audit.images[0].inventory
+  assert.equal(truncated, true)
+  assert.equal(signals.roundedPanel.count, 2)
+  assert.equal(signals.nestedPanel.count, 1)
+  assert.equal(signals.instruction.count, 1)
+  assert.equal(signals.repeatedText.count, 2)
+  assert.equal(signals.capitals.count, 1)
+  assert.equal(signals.gradient.count, 1)
+  assert.equal(signals.shadow.count, 1)
+  assert.doesNotMatch(JSON.stringify(audit.images[0].inventory), /PRIVATE|제출|overview/)
+  assert.equal(audit.images[1].inventory, undefined)
   const edgeJob = plan(baseUrl + '/edge', '400x768', [
     { measure: { selector: '#form', expect: { pointerHit: 'hit', disabled: false, width: 140, overflowX: false } } },
     { measure: { selector: '#save', relativeTo: '#form', expect: { visible: true, centerY: 0 } } },
@@ -298,6 +326,7 @@ try {
     { measure: { selector: '#save', relativeTo: 'button:last-of-type' } },
     { measure: { selector: '#save', relativeTo: '[hidden]' } },
     { measure: { selector: '#save', relativeTo: '#miss' } },
+    { inventory: 'diagnosis' },
     { select: '#save' },
     { measure: { selector: '#save' } },
   ])
@@ -305,6 +334,8 @@ try {
   const rawFailure = await readFile(join(failed, 'capture.json'), 'utf8')
   assert.ok(!rawFailure.includes('PII_ID_TOKEN') && !rawFailure.includes('window.injected'))
   const failure = JSON.parse(rawFailure)
+  assert.equal(failure.images[0].filename, 'diagnosis.png')
+  assert.ok(failure.images[0].inventory.sampled)
   assert.deepEqual(failure.measurements[0].failures, ['gapX', 'fontSize'])
   assert.equal(failure.measurements[0].actual.gapX, 12.25)
   assert.deepEqual(failure.measurements.slice(1).map((m) => m.error), [

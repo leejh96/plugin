@@ -6,6 +6,13 @@ import { validateCopy, captureAndRestore } from '../scripts/analysis/copy.mjs'
 const valid = { name: 'help', selector: '[data-note="표시"]' }
 const job = (...steps) => plan('http://localhost/', '390x844', steps)
 
+test('inventory reserves its capture without accepting arbitrary selectors or paths', () => {
+  assert.equal(job({ inventory: 'first' }).steps.length, 1)
+  for (const inventory of ['final', '../first', '', {}, false]) assert.throws(() => job({ inventory }))
+  assert.throws(() => job({ inventory: 'first' }, { shot: 'first' }), /reserved/)
+  assert.throws(() => job({ copy: valid }, { inventory: 'help-masked' }), /reserved/)
+})
+
 test('masked screenshot failure still restores the page and preserves both errors if restoration fails', async () => {
   let attempts = 0
   const failedShot = async () => { throw Error('shot interrupted') }

@@ -5,6 +5,7 @@ import { join, resolve } from 'node:path'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { withMcp } from './mcp-client.mjs'
 import { assessMeasure, styleKeys, validateMeasure } from './analysis/dom.mjs'
+import { inventory } from './analysis/inventory.mjs'
 
 const range = (x, min, max) => Number.isInteger(x) && x >= min && x <= max
 export function plan(url, size = '1366x768', steps = []) {
@@ -44,7 +45,7 @@ export function plan(url, size = '1366x768', steps = []) {
     )
       continue
     if (k === 'key' && typeof v === 'string' && /^[\w+ -]{1,48}$/.test(v)) continue
-    if (k === 'shot' && typeof v === 'string' && /^[a-z0-9][a-z0-9_-]{0,40}$/.test(v)) {
+    if (['shot', 'inventory'].includes(k) && typeof v === 'string' && /^[a-z0-9][a-z0-9_-]{0,40}$/.test(v)) {
       shots.push(v)
       continue
     }
@@ -348,7 +349,7 @@ export async function capture(recipe, job, output) {
   const { url, width, height, steps } = job
   // Automatic MCP accessibility snapshots run before our measurements and can crash
   // on a form control named getAttribute. Explicit CSS checks need no ARIA snapshot.
-  const session = steps.some((step) => step.measure || step.copy)
+  const session = steps.some((step) => step.measure || step.copy || step.inventory)
     ? { ...recipe, args: [...recipe.args, '--snapshot-mode', 'none'] }
     : recipe
   return withMcp(
@@ -366,7 +367,7 @@ export async function capture(recipe, job, output) {
           .join('\n')
       const evaluate = async (request, probe = pageStats) => {
         const fn = '() => (' + probe + ')(' + JSON.stringify(request) + ')'
-        const stats = await text('browser_evaluate', { function: fn })
+        const stats = await text('browser_evaluate', { function: fn, format: 'json' })
         const json = stats.match(/### Result\s+([\s\S]*?)(?=\n### |$)/)?.[1]
         if (!json) throw Error('Missing page metrics')
         return JSON.parse(json)
@@ -402,7 +403,7 @@ export async function capture(recipe, job, output) {
       await call('browser_navigate', { url })
       for (const [index, step] of steps.entries()) {
         // Diagnose adjacent assertions together, but never interact after a failed precondition.
-        if ((failed.length || failedPreviews.length) && !step.measure && !step.shot) break
+        if ((failed.length || failedPreviews.length) && !step.measure && !step.shot && !step.inventory) break
         if (step.copy) await preview(step.copy, index + 1)
         if (step.measure) {
           const { selector, relativeTo } = step.measure
@@ -417,6 +418,10 @@ export async function capture(recipe, job, output) {
         if (step.wait) await call('browser_wait_for', { time: step.wait })
         if (step.expect) await call('browser_wait_for', { text: step.expect })
         if (step.shot) await shot(step.shot)
+        if (step.inventory) {
+          await shot(step.inventory)
+          images.at(-1).inventory = await evaluate(null, inventory)
+        }
       }
       await shot('final')
       const errors = await text('browser_console_messages', { level: 'error' })

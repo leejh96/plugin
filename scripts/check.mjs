@@ -52,7 +52,7 @@ const productSkills = [
   'ai-product-design', 'brand-design', 'commerce-design', 'copy-review', 'dashboard-design',
   'data-visualization', 'design-system', 'desktop-design', 'developer-tools-design',
   'education-design', 'extension-design', 'interactive-web', 'mobile-design', 'precision-edit',
-  'product-ux', 'spatial-design', 'typography', 'web-design',
+  'product-ux', 'spatial-design', 'typography', 'visual-polish', 'web-design',
 ]
 assert.ok(names.length >= 48 + productSkills.length)
 for (const skill of productSkills) {

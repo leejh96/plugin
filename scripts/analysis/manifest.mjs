@@ -1,0 +1,19 @@
+import { readFileSync, statSync } from 'node:fs'
+
+// A duplicated field could silently remove a required view, reference or control in JSON.parse.
+export function readManifest(path, maxBytes) {
+  const stat = statSync(path)
+  if (!stat.isFile() || stat.size > maxBytes) throw Error('Expected a manifest file up to ' + maxBytes / 1024 + ' KiB')
+  const source = new TextDecoder('utf-8', { fatal: true }).decode(readFileSync(path))
+  const parsed = JSON.parse(source)
+  let fields = source.replace(/"(?:[^"\\]|\\.)*"/g, '').split(':').length - 1
+  const stack = [parsed]
+  while (stack.length) {
+    const item = stack.pop()
+    if (item === null || typeof item !== 'object') continue
+    if (!Array.isArray(item)) fields -= Object.keys(item).length
+    for (const child of Object.values(item)) if (child && typeof child === 'object') stack.push(child)
+  }
+  if (fields) throw Error('Duplicate manifest keys')
+  return parsed
+}
