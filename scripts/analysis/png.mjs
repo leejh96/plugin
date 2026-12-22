@@ -11,7 +11,7 @@ const crcTable = Uint32Array.from({ length: 256 }, (_, n) => {
   return n
 })
 
-function crc(bytes) {
+export function crc(bytes) {
   let sum = 0xffffffff
   for (let i = 0; i < bytes.length; i++) sum = crcTable[(sum ^ bytes[i]) & 255] ^ (sum >>> 8)
   return (sum ^ 0xffffffff) >>> 0

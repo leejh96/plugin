@@ -1,13 +1,15 @@
 ---
 name: visual-comparison
-description: "게임 화면 수정 전후, 캐릭터 시안과 렌더, 건물이나 이펙트의 버전별 차이를 눈과 수치로 비교한다. Use for before/after screenshots, reference matching, transparent silhouette IoU and pixel diff."
+description: "제품·게임 화면 수정 전후, 캐릭터 시안과 렌더, 건물이나 이펙트의 버전별 차이를 눈과 수치로 비교한다. Use for before/after screenshots, reference matching, transparent silhouette IoU and pixel diff."
 ---
 
 # 시안과 실제 결과 비교
 
-요청한 변화(플레이 과제·의도)와 그대로 유지할 특징, 통과 조건을 [공통 검수 기준](../../knowledge/review.md)에 따라 먼저 나눈다. 예를 들어 '볼을 줄이되 눈의 위치와 귀 높이는 유지'라고 적는다. 비교 전용 요청이면 원본이나 게임 코드를 바꾸지 않는다. 두 출력물을 직접 열어 의도와 어긋나는 반례와 의도치 않은 인접 회귀부터 찾는다.
+요청한 변화(사용 과제·의도)와 그대로 유지할 특징, 통과 조건을 [공통 검수 기준](../../knowledge/review.md)에 따라 먼저 나눈다. 예를 들어 '볼을 줄이되 눈의 위치와 귀 높이는 유지'라고 적는다. 비교 전용 요청이면 원본이나 게임 코드를 바꾸지 않는다. 두 출력물을 직접 열어 의도와 어긋나는 반례와 의도치 않은 인접 회귀부터 찾는다.
 
 캐릭터가 원본과 다르게 보이면 [방향별 기준점과 재질 진단](../../knowledge/3d/character-match.md)을 적용한다. 원본과 이전·수정 모델을 같은 조건에서 비교하고, 위치를 검증할 부위 자체를 정렬 기준으로 삼지 않으며 머리·피부·천·가죽·금속의 원인 분리와 반출 검증을 함께 본다. 새 디자인의 두 후보를 선입견 없이 견줄 때는 [미적 판단과 독창성](../../knowledge/art-styles/critique.md)과 [블라인드 비교기](../../scripts/analysis/critique.mjs)를 쓴다. 드래그 3D 뷰어의 회전 중 소실과 드래그·멈춤·복원 지연 후 같은 시점 비교는 [3D 뷰어 검수](../../knowledge/3d/viewer-qa.md)와 [연속성 비교기](../../scripts/analysis/continuity.mjs)를 따른다.
+
+여러 위치가 지정되면 [영역별 비교](../../docs/REGIONS.md)로 누락·외부 변화·승인본과의 불일치를 분리한다. 웹의 간격과 높이는 [요소 측정](../../docs/DOM.md)으로 실제 계산값도 대조한다. 비교 요청의 결과가 미통과여도 수정 권한이 생기지는 않는다.
 
 ## 대조군 만들기
 

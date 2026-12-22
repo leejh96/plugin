@@ -105,12 +105,17 @@ const focusHtml =
 const steps = [{ expect: 'Start' }, { shot: 'before' }, { select: '#control' }, { expect: 'Active' }]
 const focusSteps = [
   { expect: 'S_READY' },
+  { measure: { selector: '#vclip-btn', expect: { overflowY: true } } },
+  { measure: { selector: '#outside-btn', expect: { viewport: 'outside', visible: false } } },
+  { measure: { selector: '#opacity-anc-btn', expect: { pointerHit: 'unmeasured', visible: false } } },
   { shot: 'initial' },
   { select: '#act-occlude' },
   { expect: 'S_OCCLUDE' },
+  { measure: { selector: '#occluded-btn', expect: { focused: true, pointerHit: 'occluded' } } },
   { shot: 'occluded' },
   { select: '#act-recover' },
   { expect: 'S_RECOVER' },
+  { measure: { selector: '#occluded-btn', expect: { pointerHit: 'hit' } } },
   { shot: 'recovered' },
   { select: '#act-vclip' },
   { expect: 'S_VCLIP' },
@@ -123,6 +128,7 @@ const focusSteps = [
   { shot: 'scroll_in' },
   { select: '#act-input' },
   { expect: 'S_INPUT' },
+  { measure: { selector: '#PII_ID_TOKEN', expect: { focused: true } } },
   { shot: 'input_focus' },
   { select: '#act-partial' },
   { expect: 'S_PARTIAL' },
@@ -132,6 +138,7 @@ const focusSteps = [
   { shot: 'scaled_ok' },
   { select: '#act-scale-clip' },
   { expect: 'S_SCALE_CLIP' },
+  { measure: { selector: '#scale-clip-btn', expect: { clippedByAncestor: true, width: 240 } } },
   { shot: 'scaled_clip' },
   { select: '#act-opacity-self' },
   { expect: 'S_OPACITY_SELF' },
@@ -143,17 +150,82 @@ const focusSteps = [
   { expect: 'S_OUTSIDE' },
 ]
 const server = createServer((req, res) => {
+  if (req.url === '/edge') return res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(`
+    <!doctype html><style>
+      body{margin:0}
+      form{width:140px;height:60px;overflow:hidden}
+      button{display:block;width:140px;height:60px}
+      .clip{position:relative;width:20px;height:20px;overflow:hidden}
+      .clip span{display:block;position:fixed;left:75px;top:0;width:10px;height:10px;background:black}
+      #margin{overflow:clip;overflow-clip-margin:30px;transform:scale(1.5);transform-origin:0 0}
+      #margin span{position:absolute;left:36px}
+    </style>
+    <form id="form" role="button">
+      <button id="save" type="button">Save</button>
+      ${['parentElement','parentNode','getRootNode','matches','getBoundingClientRect','getClientRects',
+         'getAttribute','clientWidth','clientHeight','scrollWidth','scrollHeight','shadowRoot','tagName',
+         'offsetParent','offsetWidth','offsetHeight','clientLeft','clientTop']
+         .map(name => '<input hidden name="' + name + '">').join('')}
+    </form>
+    <div class="clip" style="translate:10px 10px"><span id="translate"></span></div>
+    <div class="clip" style="will-change:opacity,transform"><span id="will"></span></div>
+    <div class="clip" style="display:contents"><div id="flow">Flow</div></div>
+    <div class="clip" id="margin"><span id="expanded"></span></div>
+    <div class="clip" style="opacity:0;transform:translateX(15px)">
+      <div popover="manual" id="menu"><button id="option" type="button">Select</button></div>
+      <dialog id="dialog"><button id="close" type="button">Close</button></dialog>
+    </div>
+    <script>
+      const menu = document.getElementById('menu')
+      const dialog = document.getElementById('dialog')
+      menu.showPopover()
+      document.getElementById('option').onclick = () => { menu.hidePopover(); dialog.showModal() }
+      document.getElementById('close').onclick = () => dialog.close()
+    </script>`)
   if (req.url === '/') return res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(html)
   if (req.url === '/focus-cases') return res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(focusHtml)
+  if (req.url === '/actions') return res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(`
+    <!doctype html><meta charset="utf-8">
+    <style>
+      body{margin:0;display:flex;align-items:center;gap:12.25px}
+      button{box-sizing:border-box;width:96px;height:40px;font-size:14px;padding:4px}
+      #cancel{height:32px}
+      #save{background-color:rgb(20,30,40)}
+      @media(max-width:400px){body{flex-direction:column;align-items:start}}
+    </style>
+    <button id="cancel">Cancel</button>
+    <button id="save" aria-pressed="false" onclick="this.ariaPressed='true'">Save</button>
+    <div hidden></div>`)
   res.writeHead(204).end()
 })
 server.listen(0, '127.0.0.1')
 await once(server, 'listening')
 try {
   const baseUrl = 'http://127.0.0.1:' + server.address().port
+  const edgeJob = plan(baseUrl + '/edge', '400x768', [
+    { measure: { selector: '#form', expect: { pointerHit: 'hit', disabled: false, width: 140, overflowX: false } } },
+    { measure: { selector: '#save', relativeTo: '#form', expect: { visible: true, centerY: 0 } } },
+    { measure: { selector: '#translate', expect: { visible: false, clippedByAncestor: true } } },
+    { measure: { selector: '#will', expect: { visible: false, clippedByAncestor: true } } },
+    { measure: { selector: '#flow', expect: { visible: true, clippedByAncestor: false } } },
+    { measure: { selector: '#expanded', expect: { visible: true, clippedByAncestor: false } } },
+    { measure: { selector: '#menu', expect: { visible: true, clippedByAncestor: false } } },
+    { measure: { selector: '#option', expect: { visible: true, pointerHit: 'hit' } } },
+    { select: '#option' },
+    { measure: { selector: '#dialog', expect: { visible: true, clippedByAncestor: false } } },
+    { measure: { selector: '#close', expect: { visible: true, pointerHit: 'hit' } } },
+    { select: '#close' },
+    // Playwright's own locator actionability checks call form.getAttribute directly.
+    { click: [30, 20] },
+  ])
+  const edge = await capture(recipe, edgeJob, join(out, 'edge'))
+  assert.equal(edge.images[0].metrics.focus.pointerHit, 'hit')
+  assert.equal(edge.images[0].metrics.controls[0].type, 'FORM')
+  console.log('Named form controls and clipping cases ok')
   for (const size of ['1366x768', '1920x1080', '390x844']) {
     const job = plan(baseUrl + '/', size, steps)
     const report = await capture(recipe, job, join(out, size))
+    assert.ok(!('measurements' in report))
     assert.equal(report.images.length, 2)
     assert.match(report.errors, /Errors: 0\b/)
     assert.equal(report.images[0].metrics.pressed.length, 0)
@@ -190,6 +262,57 @@ try {
     )
     console.log(size, report.errors.slice(0, 160), report.images[1].metrics.viewport)
   }
+
+  for (const size of ['400x768', '401x768']) {
+    const mobile = size === '400x768'
+    const layout = mobile
+      ? { gapY: 12.25, centerX: 0, leftDelta: 0, rightDelta: 0, y: 44.25 }
+      : { gapX: 12.25, centerY: 0, topDelta: -4, bottomDelta: 4, x: 108.25 }
+    const job = plan(baseUrl + '/actions', size, [
+      { measure: {
+        selector: '#save', relativeTo: '#cancel', tolerance: 0,
+        expect: {
+          width: 96, height: 40, visible: true, pointerHit: 'hit', disabled: false, overflowX: false,
+          fontSize: '14px', paddingLeft: '4px', backgroundColor: 'rgb(20, 30, 40)', ...layout,
+        },
+      } },
+      { measure: { selector: '#save' } },
+      { measure: { selector: '[hidden]', expect: { visible: false } } },
+      { select: '#save' },
+      { measure: { selector: '#save', expect: { focused: true } } },
+    ])
+    const report = await capture(recipe, job, join(out, size))
+    assert.deepEqual(report.measurements.map((m) => m.status), ['passed', 'measured', 'passed', 'passed'])
+    assert.equal(report.measurements[1].actual.width, 96)
+    assert.equal(report.measurements[2].actual.width, null)
+    assert.deepEqual(report.images.at(-1).metrics.pressed, [1])
+  }
+
+  const failed = join(out, 'mismatch')
+  const malformed = '"] } ); window.injected = true; //'
+  const badJob = plan(baseUrl + '/actions', '401x768', [
+    { measure: { selector: '#save', relativeTo: '#cancel', tolerance: 0.1, expect: { gapX: 12, fontSize: '15px' } } },
+    { measure: { selector: 'button' } },
+    { measure: { selector: '#PII_ID_TOKEN' } },
+    { measure: { selector: malformed } },
+    { measure: { selector: '#save', relativeTo: 'button:last-of-type' } },
+    { measure: { selector: '#save', relativeTo: '[hidden]' } },
+    { measure: { selector: '#save', relativeTo: '#miss' } },
+    { select: '#save' },
+    { measure: { selector: '#save' } },
+  ])
+  await assert.rejects(capture(recipe, badJob, failed), /DOM measurement failed at steps 1, 2, 3, 4, 5, 6, 7/)
+  const rawFailure = await readFile(join(failed, 'capture.json'), 'utf8')
+  assert.ok(!rawFailure.includes('PII_ID_TOKEN') && !rawFailure.includes('window.injected'))
+  const failure = JSON.parse(rawFailure)
+  assert.deepEqual(failure.measurements[0].failures, ['gapX', 'fontSize'])
+  assert.equal(failure.measurements[0].actual.gapX, 12.25)
+  assert.deepEqual(failure.measurements.slice(1).map((m) => m.error), [
+    'selector:multiple', 'selector:missing', 'selector:invalid', 'relativeTo:same', 'relativeTo:no-box', 'relativeTo:missing',
+  ])
+  assert.deepEqual(failure.images.at(-1).metrics.pressed, [])
+  assert.ok((await readFile(join(failed, 'final.png'))).length > 0)
+  console.log('DOM measurements at 400 and 401px, failure evidence and action guard ok')
 
   const focusJob = plan(baseUrl + '/focus-cases', '1366x768', focusSteps)
   const focusReport = await capture(recipe, focusJob, join(out, 'focus-cases'))

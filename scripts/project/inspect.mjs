@@ -3,6 +3,7 @@
 import { lstatSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs'
 import { extname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { createSignals, dependencies } from './signals.mjs'
 
 const ignore =
   /^(node_modules|vendor|build|dist|coverage|target|temp|tmp|library|deriveddatacache|saved|obj|bin|out|__pycache__|logs?|backups?|private)$/i
@@ -10,26 +11,6 @@ const sensitive =
   /(?:^|[._/-])(?:env|secrets?|credentials?|passwords?|auth|api[-_]?keys?|private[-_]?keys?|access[-_]?tokens?|client[-_]?secrets?)(?:[._/-]|$)|[\x00-\x1F\x7F\u202a-\u202e\u2066-\u2069]/i
 const rule =
   /^(AGENTS|CLAUDE|CONTRACT|OWNERS|DESIGN(?:[-_]SYSTEM|[-_]GUIDE)?|UI[-_]RULES|STYLE[-_]GUIDE|ART[-_]DIRECTION|PERFORMANCE|BUDGETS?|ASSET[-_]GUIDELINES|PLAYTEST[-_]REPORT)\.md$/i
-const dependencies = [
-  'three',
-  '@react-three/fiber',
-  'react',
-  'vue',
-  'svelte',
-  'vite',
-  'typescript',
-  'phaser',
-  'pixi.js',
-  '@babylonjs/core',
-  'babylonjs',
-  'playcanvas',
-  'aframe',
-  'next',
-  'expo',
-  'react-native',
-  '@playwright/test',
-  'playwright',
-]
 const asset =
   /^\.(png|jpe?g|webp|svg|gif|avif|ktx2|hdr|exr|dds|tga|psd|aseprite|glb|gltf|blend|fbx|obj|usd[cz]?|vrm|woff2?|ttf|otf|mp3|ogg|wav|flac|m4a|mp4|webm|glsl|wgsl)$/i
 const budgetLabel =
@@ -75,7 +56,7 @@ function readAssetGuidance(line, source, report) {
   }
 }
 
-function readManifest(s, path, report) {
+function readManifest(s, path, report, signals) {
   let json
   try {
     json = JSON.parse(s)
@@ -93,6 +74,7 @@ function readManifest(s, path, report) {
     (k) => typeof json?.scripts?.[k] === 'string',
   )
   report.manifests.push({ path, packages, tasks })
+  signals.readPackage(path, json, packages)
 }
 
 function readBudgetRow(line, source, report) {
@@ -110,18 +92,20 @@ function readBudgetRow(line, source, report) {
   }
 }
 
-function readDoc(s, path, report, isOverview) {
+function readDoc(s, path, report, kind, signals) {
   let fence = false
   for (const [i, line] of s.split(/\r?\n/).entries()) {
     if (/^\s*(?:~~~|\x60\x60\x60)/.test(line)) fence = !fence
-    if (fence || line.length > 8000) continue
+    if (fence || !line || line.length > 8000) continue
+    if (kind !== 'model') signals.readLine(line, path, i + 1)
+    if (kind === 'workspace-app') continue
     const source = path + '#' + (i + 1)
     for (const [label, pattern] of presentationTerms) {
       if (report.presentationMentions.length > listLimit) break
       if (pattern.test(line)) report.presentationMentions.push({ label, source })
     }
-    if (isOverview) continue
-    if (modelGuide.test(path)) {
+    if (kind === 'overview') continue
+    if (kind === 'model') {
       readAssetGuidance(line, source, report)
       continue
     }
@@ -186,6 +170,7 @@ export function inspect(directory) {
   if (!statSync(root).isDirectory()) throw new Error('Expected a directory')
   const report = {
     manifests: [],
+    designSignals: [],
     rules: [],
     styles: [],
     tokenFiles: [],
@@ -203,6 +188,29 @@ export function inspect(directory) {
   }
   const limited = (reason) => {
     if (!report.scan.limits.includes(reason)) report.scan.limits.push(reason)
+  }
+  const signals = createSignals(report, listLimit, limited)
+  const supplemental = []
+  function readFile(path, consume) {
+    const file = resolve(root, path)
+    let content
+    try {
+      const stat = lstatSync(file)
+      if (!stat.isFile() || stat.nlink > 1) {
+        report.scan.skippedLinks++
+        return
+      }
+      if (stat.size > 1024 * 1024 || report.scan.bytes + stat.size > maxBytes) {
+        limited('bytes')
+        return
+      }
+      content = readFileSync(file, 'utf8').replace(/^\uFEFF/, '')
+      report.scan.bytes += stat.size
+    } catch {
+      report.warnings.push({ path, reason: 'unreadable-file' })
+      return
+    }
+    consume(content)
   }
   const queue = ['']
   while (queue.length && report.scan.entries < maxEntries) {
@@ -261,43 +269,41 @@ export function inspect(directory) {
         )
       )
         report.manifests.push({ path })
-      if (
-        /^(?:.*[-_.])?(?:tokens?|palette|themes?|typography|variables|colors?)\.(?:css|less|s[ac]ss|[jt]s|json)$/i.test(
-          name,
-        )
+      const tokenFile = /^(?:.*[-_.])?(?:tokens?|palette|themes?|typography|variables|colors?)\.(?:css|less|s[ac]ss|[jt]s|json)$/i.test(
+        name,
       )
-        report.tokenFiles.push(path)
-      const isGuide = rule.test(name) || modelGuide.test(path)
+      if (tokenFile) report.tokenFiles.push(path)
+      signals.readPath(path, name, tokenFile)
+      const model = modelGuide.test(path)
+      if (
+        /^(?:Cargo\.toml|pyproject\.toml|pubspec\.yaml|manifest\.json|project\.pbxproj)$/.test(name) ||
+        (!model && /^(?:apps|packages)\/[^/]+\/README\.md$/i.test(path))
+      )
+        supplemental.push(path)
+      const isGuide = rule.test(name) || model
       const isOverview = /^README\.md$/i.test(path)
       if (isGuide) report.rules.push(path)
       const css = /\.(css|scss|sass|less)$/i.test(name) && !/\.min\./i.test(name)
       if (!isGuide && !isOverview && name !== 'package.json' && name !== 'index.html' && !css) continue
-      const file = resolve(root, path)
-      try {
-        const stat = lstatSync(file)
-        if (!stat.isFile() || stat.nlink > 1) {
-          report.scan.skippedLinks++
-          continue
-        }
-        if (stat.size > 1024 * 1024 || report.scan.bytes + stat.size > maxBytes) {
-          limited('bytes')
-          continue
-        }
-        const s = readFileSync(file, 'utf8').replace(/^\uFEFF/, '')
-        report.scan.bytes += stat.size
-        if (isGuide || isOverview) readDoc(s, path, report, isOverview)
-        if (name === 'package.json') readManifest(s, path, report)
+      readFile(path, (s) => {
+        if (isGuide || isOverview) readDoc(s, path, report, isOverview ? 'overview' : model ? 'model' : 'rule', signals)
+        if (name === 'package.json') readManifest(s, path, report, signals)
         if (name === 'index.html') {
           const lang = s.match(/<html\b[^>]{0,512}\blang=["']([a-z]{2}(?:-[a-z]{2,4})?)["']/i)
           if (lang) report.locales.push(lang[1])
         }
         if (css) readCss(s, path, report)
-      } catch {
-        report.warnings.push({ path, reason: 'unreadable-file' })
-      }
+      })
     }
   }
   if (queue.length) limited('entries')
+  // Preserve the existing game/document scan's priority within the byte budget.
+  for (const path of supplemental) {
+    readFile(path, (s) => {
+      if (/\/README\.md$/i.test(path)) readDoc(s, path, report, 'workspace-app', signals)
+      else signals.readExtra(path, s)
+    })
+  }
   report.locales = [...new Set(report.locales)].sort()
   for (const metric of new Set(report.budgetMentions.map((m) => m.metric))) {
     const values = new Set(report.budgetMentions.filter((m) => m.metric === metric).map((m) => m.value))

@@ -17,6 +17,13 @@ function fixture(t, files = {}) {
   return root
 }
 
+test('Standalone HTML delivery can be discovered without reading its page content', (t) => {
+  const root = fixture(t, { 'hud.HTML': '<body>private body</body>', 'reports/sample.html': '' })
+  const profile = inspect(root)
+  assert.deepEqual(profile.designSignals, [{ kind: 'platform', label: 'web', source: 'hud.HTML' }])
+  assert.equal(profile.scan.bytes, 0)
+})
+
 test('Project profile discovers engines, test names, locales, assets, references, sizing clues and nested policy paths', (t) => {
   const root = fixture(t, {
     'package.json': JSON.stringify({
@@ -241,6 +248,186 @@ test('Malformed manifests and oversized files do not prevent discovery', (t) => 
   assert.deepEqual(report.scan.limits, ['bytes'])
   assert.deepEqual(report.warnings, [{ path: 'package.json', reason: 'malformed-manifest' }])
   assert.deepEqual(report.assets, { png: 1 })
+})
+
+test('Mixed workspace keeps platform and service evidence local to each app', (t) => {
+  const root = fixture(t, {
+    'apps/shop/package.json': JSON.stringify({ dependencies: { next: '15', '@mui/material': '6', recharts: '2' } }),
+    'apps/shop/README.md': '# 장바구니\r\nLMS 예시는 제외\r\n~~~\nSaaS\n~~~\n2.5D',
+    'apps/shop/tokens.json': '{"password":"SENTINEL"}',
+    'apps/shop/DESIGN_SYSTEM.md': '브랜드 홈페이지',
+    'apps/app/package.json': JSON.stringify({ dependencies: { 'react-native': '1', react: '19' } }),
+    'apps/terminal/pyproject.toml': '[project.scripts]\nrun = "SENTINEL"',
+    'apps/studio/src-tauri/Cargo.toml': '[dependencies]\ntauri = "2"',
+    'apps/scene/ProjectSettings/ProjectVersion.txt': '',
+    'apps/scene/Packages/manifest.json': '{"dependencies":{"com.unity.xr.openxr":"SENTINEL"}}',
+    'apps/extension/manifest.json': '{"manifest_version":3,"permissions":["SENTINEL"]}',
+  })
+  const report = inspect(root)
+  const markers = (kind) => report.designSignals
+    .filter((s) => s.kind === kind)
+    .map((s) => [s.label, s.source])
+    .sort()
+  assert.deepEqual(markers('platform'), [
+    ['cli', 'apps/terminal/pyproject.toml'],
+    ['desktop', 'apps/studio/src-tauri/Cargo.toml'],
+    ['extension', 'apps/extension/manifest.json'],
+    ['game', 'apps/scene/ProjectSettings/ProjectVersion.txt'],
+    ['mobile', 'apps/app/package.json'],
+    ['web', 'apps/shop/package.json'],
+    ['xr', 'apps/scene/Packages/manifest.json'],
+  ])
+  assert.deepEqual(markers('service'), [
+    ['commerce', 'apps/shop/README.md#1'],
+    ['data-visualization', 'apps/shop/package.json'],
+    ['education', 'apps/shop/README.md#2'],
+    ['marketing', 'apps/shop/DESIGN_SYSTEM.md#1'],
+  ])
+  assert.deepEqual(markers('system'), [
+    ['components', 'apps/shop/package.json'],
+    ['design-system', 'apps/shop/DESIGN_SYSTEM.md'],
+    ['tokens', 'apps/shop/tokens.json'],
+  ])
+  assert.deepEqual(report.presentationMentions, [])
+  assert.ok(!JSON.stringify(report).includes('SENTINEL'))
+})
+
+test('Weak renderer, generic manifest, API and multi-target stack do not force a UI platform', (t) => {
+  const root = fixture(t, {
+    'package.json': JSON.stringify({ dependencies: { react: '19', vite: '6', three: '0.18', express: '5' } }),
+    'manifest.json': '{"name":"PWA","display":"standalone"}',
+    'pubspec.yaml': 'dependencies:\n  flutter:\n    sdk: flutter # multi-platform',
+    'src/checkout.ts': 'export const info = "SENTINEL"',
+    'README.md': 'API server\n~~~\nchatbot\n~~~',
+    'tests/ProjectVersion.txt': '',
+    'dist/index.html': '',
+  })
+  const result = inspect(root).designSignals
+  assert.ok(result.every((s) => s.kind === 'stack'))
+  assert.deepEqual(result.map((s) => s.label).sort(), ['flutter', 'react', 'three', 'vite'])
+  assert.deepEqual(inspect(fixture(t, { 'package.json': '{"dependencies":{"express":"5"}}' })).designSignals, [])
+})
+
+test('Native shells, IDE, browser, terminal and game engines report independent evidence', (t) => {
+  const root = fixture(t, {
+    'apple/Demo.xcodeproj/project.pbxproj': 'SDKROOT = iphoneos;\nSDKROOT = macosx;\nSDKROOT = xros;',
+    'src/main/AndroidManifest.xml': '',
+    'addon/package.json': '{"engines":{"vscode":"*"},"contributes":{"commands":["SENTINEL"]}}',
+    'cli/package.json': '{"bin":{"command":"SENTINEL"}}',
+    'app/package.json': '{"dependencies":{"electron":"1","@ai-sdk/react":"2","@react-three/xr":"6"}}',
+    'demo/index.html': '',
+    'test/project.godot': '',
+    'world/scene.uproject': '',
+    'README.md': 'SaaS 대시보드, 데이터 시각화\nAI assistant\n대시보드',
+  })
+  const report = inspect(root)
+  assert.ok(!JSON.stringify(report).includes('SENTINEL'))
+  const labels = report.designSignals.map((s) => s.label)
+  for (const label of ['ios', 'macos', 'visionos', 'android', 'vscode', 'developer-tools', 'extension',
+    'cli', 'electron', 'ai', '@react-three/xr', 'web', 'godot', 'unreal', 'saas', 'data-visualization'])
+    assert.ok(labels.includes(label), label)
+  assert.deepEqual(report.designSignals.filter((s) => s.label === 'dashboard'), [
+    { kind: 'service', label: 'dashboard', source: 'README.md#1' },
+  ])
+})
+
+test('Version-control checkout never hides the checkout flow source', (t) => {
+  const root = fixture(t, {
+    'README.md': 'git checkout develop\nGuest checkout and payment',
+    'apps/dev/README.md': 'uses: actions/checkout@v4\ngit checkout page\ncheckout a branch',
+    'apps/shop/README.md': 'Use actions/checkout@v4\nCheckout flow validation',
+  })
+  assert.deepEqual(inspect(root).designSignals, [
+    { kind: 'service', label: 'commerce', source: 'README.md#2' },
+    { kind: 'service', label: 'commerce', source: 'apps/shop/README.md#2' },
+  ])
+})
+
+test('Cargo dependencies can have their own table and feature names are not dependencies', (t) => {
+  const root = fixture(t, {
+    'app/Cargo.toml': "[dependencies.clap]\nversion='4'\n[features]\ntauri = []",
+    'other/Cargo.toml': '[features]\ntauri = []\nclap = []\n[package.metadata.dependencies]\nstructopt = "1"',
+    'workspace/Cargo.toml': '[workspace.dependencies]\ntauri.workspace = true',
+    'targeted/Cargo.toml': "[target.'cfg(windows)'.dependencies.tauri]\nversion = '2'",
+  })
+  const result = inspect(root).designSignals.filter((s) => s.kind === 'platform')
+  assert.deepEqual(result, [
+    { kind: 'platform', label: 'cli', source: 'app/Cargo.toml' },
+    { kind: 'platform', label: 'desktop', source: 'targeted/Cargo.toml' },
+    { kind: 'platform', label: 'desktop', source: 'workspace/Cargo.toml' },
+  ])
+})
+
+test('Xcode supported platforms and Flutter inline SDK maps are bounded to their settings', (t) => {
+  const root = fixture(t, {
+    'apple/A.xcodeproj/project.pbxproj': 'SDKROOT = auto; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";',
+    'apple/B.xcodeproj/project.pbxproj': '// SUPPORTED_PLATFORMS = "xros";\nPRODUCT_NAME = "macosx";',
+    'apple/C.xcodeproj/project.pbxproj': 'SDKROOT = "macosx";',
+    'app/pubspec.yaml': 'dependencies:\n  flutter: {sdk: flutter}',
+    'docs/pubspec.yaml': '# flutter: {sdk: flutter}',
+  })
+  assert.deepEqual(inspect(root).designSignals, [
+    { kind: 'stack', label: 'flutter', source: 'app/pubspec.yaml' },
+    { kind: 'platform', label: 'mobile', source: 'apple/A.xcodeproj/project.pbxproj' },
+    { kind: 'stack', label: 'ios', source: 'apple/A.xcodeproj/project.pbxproj' },
+    { kind: 'platform', label: 'desktop', source: 'apple/C.xcodeproj/project.pbxproj' },
+    { kind: 'stack', label: 'macos', source: 'apple/C.xcodeproj/project.pbxproj' },
+  ])
+})
+
+test('Distinct platform evidence survives an excess of repeated web entrypoints', (t) => {
+  const files = {
+    'late/ios/LaunchScreen.storyboard': '',
+    'late/game/project.godot': '',
+    'late/noise/index.html': '',
+    'late/tool/pyproject.toml': '[project.scripts]',
+    'late/viewer/manifest.json': '{"manifest_version":3}',
+  }
+  for (let i = 0; i < 48; i++) files['web' + i + '/index.html'] = ''
+  const report = inspect(fixture(t, files))
+  const platforms = report.designSignals.filter((s) => s.kind === 'platform')
+  assert.equal(platforms.length, 36)
+  assert.deepEqual([...new Set(platforms.map((s) => s.label))].sort(), ['cli', 'extension', 'game', 'mobile', 'web'])
+  assert.equal(platforms[0].source, 'web0/index.html')
+  assert.deepEqual(report.scan.limits, ['designSignals'])
+})
+
+test('Signal limits never displace other kinds or existing game budget evidence', (t) => {
+  const files = {
+    'DESIGN.md': 'Triangles max: 99',
+    'apps/product/package.json': '{"dependencies":{"next":"15"}}',
+    'huge/pubspec.yaml': 'sdk: flutter\n' + ' '.repeat(1024 * 1024),
+    'bad/manifest.json': '{',
+  }
+  for (let i = 0; i < 37; i++) files['apps/' + i + '/README.md'] = 'LMS\nLMS'
+  const report = inspect(fixture(t, files))
+  assert.equal(report.designSignals.filter((s) => s.kind === 'service').length, 36)
+  assert.ok(report.designSignals.some((s) => s.label === 'web'))
+  assert.ok(!report.designSignals.some((s) => s.label === 'flutter'))
+  assert.deepEqual(report.scan.limits.sort(), ['bytes', 'designSignals'])
+  assert.deepEqual(report.warnings, [{ path: 'bad/manifest.json', reason: 'malformed-manifest' }])
+  assert.equal(report.budgetMentions[0].value, 99)
+})
+
+test('Supplemental manifests share the byte cap without starving game rules or reading model docs twice', (t) => {
+  const guide = 'LMS\nRecommended: plant 100-200 tris'
+  const model = inspect(fixture(t, { 'apps/assets/README.md': guide }))
+  assert.equal(model.scan.bytes, Buffer.byteLength(guide))
+  assert.deepEqual(model.designSignals, [])
+  assert.equal(model.assetGuidance[0].asset, 'plant')
+
+  const files = {
+    'manifest.json': '{"manifest_version":3}',
+    'world/AGENTS.md': 'Triangles max: 500',
+  }
+  // Saturate the old scan with cheap language-only input and leave room for the rule.
+  const reserve = Buffer.byteLength(files['world/AGENTS.md'])
+  for (let i = 0; i < 16; i++) files['app' + i + '/index.html'] = 'x'.repeat(1024 * 1024 - (i ? 0 : reserve))
+  const result = inspect(fixture(t, files))
+  assert.equal(result.scan.bytes, 16 * 1024 * 1024)
+  assert.deepEqual(result.scan.limits, ['bytes'])
+  assert.equal(result.budgetMentions[0].value, 500)
+  assert.ok(!result.designSignals.some((s) => s.label === 'extension'))
 })
 
 test('CLI works from other directories, emits JSON on success and rejects invalid requests with nonzero status', (t) => {

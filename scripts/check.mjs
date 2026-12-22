@@ -48,7 +48,22 @@ for (const item of [
 ])
   assert.ok(statSync(join(root, item)).isFile(), item + ' missing')
 const names = readdirSync(join(root, 'skills')).filter((f) => statSync(join(root, 'skills', f)).isDirectory())
-assert.ok(names.length >= 48)
+const productSkills = [
+  'ai-product-design', 'brand-design', 'commerce-design', 'copy-review', 'dashboard-design',
+  'data-visualization', 'design-system', 'desktop-design', 'developer-tools-design',
+  'education-design', 'extension-design', 'interactive-web', 'mobile-design', 'precision-edit',
+  'product-ux', 'spatial-design', 'typography', 'web-design',
+]
+assert.ok(names.length >= 48 + productSkills.length)
+for (const skill of productSkills) {
+  assert.ok(names.includes(skill), skill + ' missing')
+  const entry = 'skills/' + skill + '/SKILL.md'
+  assert.ok(text(entry).includes('](../../knowledge/ui/copy.md)'), entry + ' missing copy review')
+}
+assert.ok(text('README.md').includes('**' + pkg.version + '**'))
+assert.ok(text('README.md').includes(names.length + '개 스킬'))
+for (const file of ['scripts/mcp-client.mjs', 'tests/hosts-smoke.mjs'])
+  assert.ok(text(file).includes("version: '" + pkg.version + "'"), file + ' version mismatch')
 for (const skill of [
   '2-5d-design',
   'isometric-design',

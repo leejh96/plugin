@@ -1,12 +1,18 @@
 # Design Master
 
-Codex와 Claude Code에서 게임의 시각적 방향을 잡고, 캐릭터·환경·UI를 만들고, 실제 게임 화면을 검수하는 로컬 플러그인입니다. 현재 소스 버전은 **0.17.0**입니다. 두 호스트가 48개 스킬을 공유합니다.
+**0.18.0** · Codex, Claude Code, Antigravity에서 쓰는 디자인 플러그인입니다. 기존 게임 제작과 검수에 웹, 앱, 업무 서비스, 개발 도구와 공간 인터페이스를 더했습니다. 66개 스킬 중 필요한 분야를 골라 씁니다.
+
+[아트 디렉터](skills/art-director/SKILL.md)로 시작하거나 원하는 작업을 직접 요청하세요. 기존 스타일과 기술 제약을 확인하고, 사용자가 보는 화면과 실제 조작을 함께 검토합니다. 일반 UI는 설명을 덧붙이기 전에 배치와 상태 표시로 해결합니다. 설계 지침과 실행 도구를 구분합니다. 네이티브 앱·헤드셋·보조기기의 실제 동작 확인에는 해당 환경이 필요합니다.
 
 [사용 도구](docs/TOOLS.md) · [실행 검증](docs/TESTING.md)
 
 ## 설치하기
 
-[Design Master 0.17.0 설치 ZIP](https://github.com/leejh96/plugin/releases/download/v0.17.0/design-master-0.17.0.zip) · [SHA-256 체크섬](https://github.com/leejh96/plugin/releases/download/v0.17.0/SHA256SUMS.txt) · [변경 이력](CHANGE_LOG.md)
+[설치 파일 생성·검증](docs/PACKAGING.md) · [변경 이력](CHANGE_LOG.md)
+
+**Antigravity**는 전용 `design-master-antigravity-0.18.0.zip`을 사용합니다. [Antigravity 설치](docs/PACKAGING.md)에서 검증과 설치 순서를 확인하세요.
+
+**Codex와 Claude Code**는 `design-master-0.18.0.zip` 또는 이 저장소의 루트 폴더를 사용합니다.
 
 이전 버전의 파일이 섞이지 않도록 ZIP을 빈 폴더에 풀고 `install.cmd`가 있는 폴더에서 터미널을 엽니다. Windows에서는 `install.cmd`를 실행해 Codex, Claude Code 또는 둘 다 선택할 수 있습니다. 해당 CLI가 먼저 설치되어 있어야 합니다.
 
@@ -34,6 +40,13 @@ claude plugin install design-master@design-master-local
 
 | 원하는 일 | 요청 예시 |
 |---|---|
+| [웹 디자인](skills/web-design/SKILL.md) | “우리 제품의 실제 작업물을 첫 화면 중심에 두고 홍보 문구는 덜어줘. 좁은 폭에서도 신청까지 확인해 줘.” |
+| [정밀 수정](skills/precision-edit/SKILL.md) | “이 창에서만 저장과 취소 사이를 12px로 맞추고 세로 중심을 맞춰줘. 다른 버튼과 오류 상태는 유지해줘.” |
+| [문구 검토](skills/copy-review/SKILL.md) | “화면 설명을 가려 보고 중복 안내를 정리해 줘. 결제 금액과 복구 방법은 남겨줘.” |
+| [모바일](skills/mobile-design/SKILL.md) · [데스크톱](skills/desktop-design/SKILL.md) | “한글 입력 중에 제출 버튼이 가려져. 작은 창과 전체 화면에서 원인을 나눠줘.” |
+| [교육](skills/education-design/SKILL.md) · [업무](skills/dashboard-design/SKILL.md) | “제출 실패 후 다시 시도한 과제가 관리자 화면에서도 한 건인지 테스트 데이터로 검토해줘.” |
+| [AI 서비스](skills/ai-product-design/SKILL.md) | “응답을 중단해도 실행 중인 도구가 남을 수 있어. 두 상태를 구별할 수 있게 해줘.” |
+| [개발 도구](skills/developer-tools-design/SKILL.md) | “터미널의 중복 안내를 줄이되 자동화가 읽는 JSON과 종료 코드는 지켜줘.” |
 | 디자인 방향 정하기 | “Design Master로 눈보라 속에서 찾기 쉬운 연구 기지 시안 세 가지를 같은 카메라에서 보여줘. 하나를 추천해 줘.” |
 | 화면 분석 | “지금 첨부한 플레이 화면에서 처음 5초에 어디를 봐야 할지 헷갈려. 수정 없이 원인만 짚어줘.” |
 | 캐릭터 제작 | “우리 모델 비율에 맞춰 극지 탐사 로봇을 만들어 줘. 원본과 GLB, 정면과 측면 비교를 남겨 줘.” |
@@ -46,15 +59,17 @@ claude plugin install design-master@design-master-local
 | 2.5D 베이킹 | “이 GLB의 정지 포즈를 8방향 PNG와 공통 발 기준점이 담긴 JSON으로 만들어 줘.” |
 | 2D 아트 | “16픽셀 타일에서 눈과 얼음 경계가 움직일 때 떨려. 어긋나는 타일과 샘플링 설정을 찾아줘.” |
 
-어디서부터 시작할지 모르면 [아트 디렉터](skills/art-director/SKILL.md)를 선택하세요. Claude Code에서는 `/design-master:art-director`로 부를 수 있습니다. Codex에서는 스킬 목록에서 `art-director`를 선택합니다. 스킬 이름만으로 결정하기 어려우면 게임 폴더와 원하는 결과를 알려 주세요.
+어디서부터 시작할지 모르면 [아트 디렉터](skills/art-director/SKILL.md)를 선택하세요. Claude Code에서는 `/design-master:art-director`로 부를 수 있습니다. Codex에서는 스킬 목록에서 `art-director`를 선택합니다. 스킬 이름만으로 결정하기 어려우면 프로젝트 폴더와 원하는 결과를 알려 주세요.
 
 ## 검수와 완성도 기준
 
-운영용 스킬(`doctor`, `setup`, `update`)을 제외한 45개 디자인 스킬은 [공통 검수 기준](knowledge/review.md)으로 연결됩니다. 작업 전에 플레이 과제·의도·유지할 특징·통과 조건을 고정하고, 최종 출력물을 직접 열어 반례부터 찾습니다. 각 조건은 통과·미통과·미검증·해당 없음으로 판정하며, 수정 뒤에는 영향받은 기존 통과 항목을 재검증 전 미검증으로 되돌려 동일 조건과 인접 회귀를 다시 확인합니다. 기능은 맞지만 산만하거나 개성 없는 화면은 [UI 시각 완성도](knowledge/ui/visual.md)에서, 정식 검토 절차와 보고서는 [디자인 검토](skills/design-review/SKILL.md)와 [검토 보고서 양식](templates/reports/review.md)에서 찾을 수 있습니다.
+운영용 스킬(`doctor`, `setup`, `update`)을 제외한 63개 디자인 스킬은 [공통 검수 기준](knowledge/review.md)으로 연결됩니다. 작업 전에 사용 과제·의도·유지할 특징·통과 조건을 고정하고, 최종 출력물을 직접 열어 반례부터 찾습니다. 각 조건은 통과·미통과·미검증·해당 없음으로 판정하며, 수정 뒤에는 영향받은 기존 통과 항목을 재검증 전 미검증으로 되돌려 동일 조건과 인접 회귀를 다시 확인합니다. 기능은 맞지만 산만하거나 개성 없는 화면은 [UI 시각 완성도](knowledge/ui/visual.md)에서, 정식 검토 절차와 보고서는 [디자인 검토](skills/design-review/SKILL.md)와 [검토 보고서 양식](templates/reports/review.md)에서 찾을 수 있습니다.
 
 ## 화면 문구 줄이기
 
-메뉴·HUD·튜토리얼을 만들거나 검수할 때 [문구 검수 기준](knowledge/ui/copy.md)을 적용합니다. 문장을 가려도 같은 행동을 할 수 있으면 뺍니다. 비용과 복구 불가 경고는 결정 전에, 부족한 재료는 막힌 버튼 옆에 보여 줍니다.
+웹·앱·게임·개발 도구를 만들거나 검수할 때 [문구 검수 기준](knowledge/ui/copy.md)을 적용합니다. 문장을 가려도 같은 행동을 할 수 있으면 뺍니다. 비용과 복구 불가 경고는 결정 전에, 부족한 재료는 막힌 버튼 옆에 보여 줍니다.
+
+브라우저에서는 [설명 가리기](docs/COPY.md)로 한 문구의 원본·가림·복원 화면을 확인합니다. [요소 측정](docs/DOM.md)으로 목표 간격·정렬·초점을 검사하고, [영역별 검사](docs/REGIONS.md)로 빠진 수정과 주변 픽셀 변화를 확인합니다. 검사를 통과해도 화면과 실제 행동을 직접 대조해야 합니다.
 
 ## 2.5D로 시작하기
 
@@ -72,7 +87,7 @@ claude plugin install design-master@design-master-local
 기본 설치에는 스킬, 지식, 제작 도구, 두 MCP 연동 모듈과 버전 잠금 정보가 포함됩니다. Codex는 등록한 서버를 시작할 수 있습니다. 외부 패키지는 자동으로 설치하지 않습니다. 프로젝트 분석과 이미지 비교 등 로컬 스크립트에는 Node.js 20 이상이 필요합니다.
 
 - 읽기·기획·제공된 자료 검토는 추가 MCP 없이 진행합니다. 컨셉 이미지는 호스트의 생성 도구와 프로젝트의 에셋 규칙에 따릅니다. 해당 도구가 없을 때는 벡터 시안이나 단순 형태 모델을 이용합니다.
-- 실제 웹 게임 조작에는 Playwright MCP와 브라우저를 씁니다. 기존 Chrome·Edge를 찾고 필요할 때만 Chromium을 받습니다.
+- 실제 로컬 웹·게임 조작에는 Playwright MCP와 브라우저를 씁니다. 기존 Chrome·Edge를 찾고 필요할 때만 Chromium을 받습니다.
 - 3D 세션 작업에는 Blender 5.1 이상과 Git이 필요합니다. Blender Lab의 MCP 서버와 애드온을 전용 캐시에 설치하고, 작업할 때마다 별도 백그라운드 장면에서만 엽니다. 기존 Blender 창을 편집하지 않습니다.
 - 설치가 필요할 때 대상과 범위를 설명하고 동의 후 진행합니다. 도구가 없어도 독립적인 디자인 작업은 계속할 수 있습니다. Codex에서 MCP 도구를 직접 호출할 수 있습니다. Blender 장면은 처음 사용할 때 별도 프로세스에서 열립니다.
 
