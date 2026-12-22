@@ -1,6 +1,6 @@
 ---
 name: 2-5d-design
-description: "2.5D 게임의 제작 방향을 정하거나 2D 캐릭터와 3D 배경, 평면 조작과 입체 표현을 하나의 장면에 맞춘다. Use for 2.5D art direction, 2D sprites in 3D worlds and constrained 3D gameplay."
+description: "2.5D 게임에서 평면 조작과 2D 캐릭터·3D 공간을 결합할 때. 2.5D art direction."
 ---
 
 # 2.5D 장면 만들기

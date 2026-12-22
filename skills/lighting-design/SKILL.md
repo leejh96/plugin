@@ -1,6 +1,6 @@
 ---
 name: lighting-design
-description: "게임 장면의 광원, 시간대, 안개, 그림자와 노출을 조절해 공간·실루엣·목표 가독성을 개선한다. Lighting direction, fog and exposure."
+description: "게임의 광원·시간대·안개·그림자·노출과 목표 가독성 조율. Game lighting."
 ---
 
 # 빛으로 형태와 깊이를 분리하기

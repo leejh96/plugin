@@ -1,6 +1,6 @@
-import { existsSync, realpathSync, statSync } from 'node:fs'
+import { realpathSync, statSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { isMain } from './cli.mjs'
 import { readManifest } from './manifest.mjs'
 import { readPng } from './compare.mjs'
 import { checkRegions } from './regions.mjs'
@@ -126,8 +126,7 @@ function main() {
   process.exitCode = { matched: 0, failed: 1, unverified: 3 }[result.status]
 }
 
-const entry = process.argv[1]
-if (entry && existsSync(entry) && realpathSync(entry) === realpathSync(fileURLToPath(import.meta.url))) {
+if (isMain(import.meta.url)) {
   try {
     main()
   } catch (error) {

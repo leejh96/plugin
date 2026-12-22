@@ -1,6 +1,6 @@
 ---
 name: character-design
-description: "오리지널 게임 캐릭터와 스킨의 체형·표정·의상을 설계하고 입 비대칭, 눈꺼풀 돌출, 뒷머리 빈틈과 두피 노출, 피부 흠집, 의상 관통을 진단하거나 교정한다. Character design, skins, hair gaps and facial QA."
+description: "게임 캐릭터·스킨 제작과 얼굴 비대칭, 머리 틈·두피 노출·피부 흠집·의상 관통 교정. Character and skin QA."
 ---
 
 # 캐릭터의 인상과 비율

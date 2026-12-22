@@ -1,6 +1,6 @@
 ---
 name: tileset-design
-description: "타일맵 지형과 타일셋을 설계하고 자동 연결 규칙, 모서리 누락, 이음새, 텍스처 번짐, 충돌 경계 문제를 진단한다. Autotile rules, tile atlases and seams."
+description: "타일맵·타일셋 자동 연결, 모서리·이음새·번짐·충돌 경계 설계와 진단. Autotiles and seams."
 ---
 
 # 연결되는 타일 지형

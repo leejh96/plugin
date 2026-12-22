@@ -29,6 +29,12 @@ node scripts/analysis/studio.mjs http://127.0.0.1:3001/edit studio.json candidat
 3. [구현 차이](PARITY.md)에서 기준값과 관측값을 대조한다. 승인된 예외가 있을 때만 해당 행에 `"compare":{"exceptions":[{"id":"save","field":"height","approved":48,"reason":"touch-size"}]}`처럼 명시한다. 48에서 다시 달라지면 예외가 아니다. 허용 오차와 승인 근거는 실행 계획과 함께 보관한다. Figma에서 내보낸 로컬 FRAME은 [별도 변환 예제](PARITY.md)를 쓴다.
 4. 유사한 화면이라도 목록의 반복이 비교를 돕는지, 안내와 배지가 행동을 밀어냈는지 실제 크기로 본다. [대안 실험](../knowledge/art-styles/alternatives.md)과 [익명 판단 근거](JUDGMENT.md)로 선택을 확인한다. 캡처에는 입력이 없으므로 조작은 [반복 검사](REPLAY.md)와 실제 앱에서 확인한다.
 
+## 지정 요소만 다시 검사하기
+
+제목이나 버튼처럼 기준이 확정된 요소만 다시 비교한다면 계획 최상위에 `"mode": "targets"`를 추가한다. 모든 조건에 `targets`가 필요하다. 환경·경로·준비 조건·요소 목록을 유지하면 전체 검사에서 저장한 `frames.json`도 그대로 쓸 수 있다.
+
+이 모드는 화면 캡처와 가로 넘침·이미지·환경 검사를 유지하고 공통 규칙과 반복 구도 분석을 건너뛴다. 보고서에는 생략 범위를 표시하며 `system.json`과 `patterns.json`은 생성하지 않는다. 전체 화면의 공통 스타일과 구도까지 확인할 때는 기본값인 `"mode": "full"`을 쓴다.
+
 ## 조건
 
 - 계획은 256 KiB 이하의 UTF-8 JSON, 1~32개 조건이다. `id`는 영문 소문자로 시작하는 소문자·숫자·밑줄·하이픈 1~32자다. 예약된 장치명 및 summary, frames, system, patterns는 사용할 수 없다. `path`를 주면 기본 주소의 경로 대신 같은 출처의 /로 시작하는 경로를 쓴다. `ready`는 화면이 안정된 뒤 나타나는 고유 CSS 선택자다. 생략하면 문서와 글꼴 로드까지 기다린다.

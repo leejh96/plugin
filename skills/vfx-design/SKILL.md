@@ -1,6 +1,6 @@
 ---
 name: vfx-design
-description: "눈보라, 파티클, 마법, 상호작용과 보상 효과의 형태·시간·가시성·비용을 설계하고 검증한다. Real-time game VFX and particles."
+description: "눈보라·파티클·마법·보상 효과의 형태·시간·가시성·비용 설계와 검증. Game VFX."
 ---
 
 # 사건과 효과를 같은 시간축에 놓기

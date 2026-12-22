@@ -1,6 +1,6 @@
 ---
 name: isometric-design
-description: "아이소메트릭·등각 타일맵, 쿼터뷰의 높이 차이와 클릭 오차, 타일 좌표 변환을 설계하고 검증한다. Isometric grids, elevation and tile picking."
+description: "아이소메트릭·쿼터뷰의 등각 타일 좌표와 고저차·클릭 오차 설계 및 진단. Isometric tile picking."
 ---
 
 # 높이가 달라도 같은 칸을 선택하기

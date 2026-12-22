@@ -1,6 +1,6 @@
 ---
 name: education-design
-description: "LMS 수업 화면, 학습 진도, 퀴즈·과제 제출, 교사 피드백과 외부 학습 활동 복귀를 설계하고 검수한다. Learning platforms, assessments and resume flows."
+description: "LMS 학습 진도·퀴즈·과제 제출·교사 피드백·외부 활동 복귀 설계와 검수. Learning and assessment UX."
 ---
 
 # 이어서 배우고 제출 결과를 확인하는 화면

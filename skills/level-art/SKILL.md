@@ -1,6 +1,6 @@
 ---
 name: level-art
-description: "플레이 공간에서 길 찾기, 랜드마크, 진입·귀환 시야, 길과 경계의 시각적 구분을 설계하고 플레이테스트한다. Level art and wayfinding."
+description: "플레이 공간의 길 찾기·랜드마크·진입과 귀환 시야·경계 설계 및 테스트. Level art and wayfinding."
 ---
 
 # 갈림길에서 의도를 읽게 하기

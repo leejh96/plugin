@@ -1,3 +1,4 @@
+import { viewport } from './analysis/viewport.mjs'
 import { randomUUID } from 'node:crypto'
 import { validateCopy, previewCopy, captureAndRestore } from './analysis/copy.mjs'
 import { readPng } from './analysis/compare.mjs'
@@ -10,18 +11,7 @@ import { inventory } from './analysis/inventory.mjs'
 
 const range = (x, min, max) => Number.isInteger(x) && x >= min && x <= max
 export function plan(url, size = '1366x768', steps = []) {
-  const { protocol, hostname, username, password } = new URL(url)
-  if (
-    !['http:', 'https:'].includes(protocol) ||
-    username ||
-    password ||
-    !['127.0.0.1', 'localhost', '[::1]'].includes(hostname)
-  )
-    throw Error('로컬 테스트 URL만 입력하세요')
-  const match = /^(\d+)x(\d+)$/.exec(size)
-  const width = Number(match?.[1]),
-    height = Number(match?.[2])
-  if (!range(width, 240, 4096) || !range(height, 200, 4096)) throw Error('Invalid viewport')
+  const { width, height } = viewport(url, size)
   if (!Array.isArray(steps) || steps.length > 60) throw Error('Expected up to 60 steps')
   const shots = []
   for (const [index, step] of steps.entries()) {

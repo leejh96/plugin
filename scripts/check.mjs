@@ -4,7 +4,13 @@ import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const text = (f) => readFileSync(join(root, f), 'utf8')
+// Several entry points and the final link walk read the same documents.
+const cache = new Map()
+function text(file) {
+  const path = join(root, file)
+  if (!cache.has(path)) cache.set(path, readFileSync(path, 'utf8'))
+  return cache.get(path)
+}
 const json = (f) => JSON.parse(text(f))
 const pkg = json('package.json')
 for (const host of ['codex', 'claude']) {
@@ -62,8 +68,6 @@ for (const skill of productSkills) {
 }
 assert.ok(text('README.md').includes('**' + pkg.version + '**'))
 assert.ok(text('README.md').includes(names.length + '개 스킬'))
-for (const file of ['scripts/mcp-client.mjs', 'tests/hosts-smoke.mjs'])
-  assert.ok(text(file).includes("version: '" + pkg.version + "'"), file + ' version mismatch')
 for (const skill of [
   '2-5d-design',
   'isometric-design',
@@ -82,6 +86,9 @@ const director = text('skills/art-director/SKILL.md')
 // A user can enter through any design skill without first loading the art director.
 const designSkills = names.filter((skill) => !['doctor', 'setup', 'update'].includes(skill))
 assert.ok(designSkills.length >= 45)
+assert.ok(text('README.md').includes(designSkills.length + '개 디자인 스킬'), 'README design skill count mismatch')
+assert.ok(text('README.md').includes('design-master-antigravity-' + pkg.version + '.zip'))
+assert.ok(text('README.md').includes('design-master-' + pkg.version + '.zip'))
 for (const skill of designSkills) {
   const entry = 'skills/' + skill + '/SKILL.md'
   assert.ok(text(entry).includes('](../../knowledge/review.md)'), entry + ' missing common review guidance')

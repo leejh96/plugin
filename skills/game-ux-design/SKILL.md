@@ -1,6 +1,6 @@
 ---
 name: game-ux-design
-description: "게임에서 목표 달성까지의 조작 순서, 입력 소유권, 화면 전환, 저장·구매 실패 복구, 메뉴 이탈과 복귀가 불편할 때 사용한다. Game interaction flow, focus and recovery."
+description: "게임 조작 순서·입력 소유권·화면 전환·저장과 구매 실패·메뉴 복귀 개선. Game flow and recovery."
 ---
 
 # 게임 조작 흐름

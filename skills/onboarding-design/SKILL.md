@@ -1,6 +1,6 @@
 ---
 name: onboarding-design
-description: "제품의 첫 사용, 게임의 첫 플레이, 튜토리얼, 코치마크와 복귀 사용자의 도움말을 설계하고 막힘을 진단한다. Product onboarding and game tutorials."
+description: "제품 첫 사용·게임 첫 플레이·튜토리얼·코치마크·복귀 안내 설계와 막힘 진단. Onboarding."
 ---
 
 # 첫 행동과 복습

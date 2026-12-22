@@ -24,7 +24,7 @@ function describe(row, patterns) {
       notes.push('<li><strong>' + escape(item.id + ' / ' + item.field) + '</strong> ' +
         format(item.expected) + ' → ' + format(item.actual) + '</li>')
   }
-  if (screen) {
+  if (screen && patterns.length) {
     const candidates = Object.entries(patterns[screen - 1].signals).map(([key, item]) =>
       (signals[key] ?? key) + ' ' + item.count)
     if (candidates.length) add('반복 검토 후보 · ' + candidates.join(' / '))
@@ -56,6 +56,7 @@ aside{display:flex;flex-wrap:wrap;gap:10px 18px;margin:16px 0;font:14px monospac
 </style><header><small>DESIGN MASTER　/　${escape(summary.platform)}</small>
 <h1>화면 비교 · ${summary.cases.length}개 조건</h1>
 <p>${Object.entries(labels).map(([k, label]) => label + ' ' + summary.cases.filter(c => c.status === k).length).join('　')}</p>
+${summary.mode === 'targets' ? '<p>지정한 요소만 대조했습니다. 디자인 규칙과 반복 구도는 수집하지 않았습니다.</p>' : ''}
 <a href="summary.json">전체 판정 기록</a>
 ${system ? '　<a href="system.json">디자인 규칙 후보</a>　<a href="patterns.json">반복 구도 분석</a>' : ''}
 <aside>${colors.map(t => '<span><i style="background:' + t.value + '"></i>' + t.value + ' × ' + t.count + '</span>').join('')}</aside>

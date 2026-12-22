@@ -1,6 +1,6 @@
 ---
 name: architecture-design
-description: "게임 건물, 마을, 연구 기지와 실내 공간을 플레이어 크기, 조립 규격, 시선과 동선에 맞춰 설계하거나 모델링한다. Modular architecture and interiors."
+description: "게임 건물·실내·마을을 플레이어 크기와 동선에 맞춰 설계·모델링. Modular architecture and interiors."
 ---
 
 # 들어갈 수 있는 건물 만들기

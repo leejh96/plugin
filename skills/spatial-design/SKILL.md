@@ -1,6 +1,6 @@
 ---
 name: spatial-design
-description: "VR·AR·XR 헤드셋과 공간 앱의 패널 배치, 시선·손·컨트롤러 선택, 앵커·추적 복귀, 입체 가독성과 대체 조작을 설계하거나 진단한다. Spatial UI and immersive interaction."
+description: "VR·AR·XR 공간 앱의 패널·시선·손·컨트롤러·앵커·추적 복귀와 대체 조작. Spatial UI."
 ---
 
 # 보이는 위치와 선택되는 위치 맞추기

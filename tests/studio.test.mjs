@@ -24,6 +24,14 @@ test('studio validates all cases and restricts origin, profile, selectors and ou
   assert.throws(() => prepareStudio('https://example.org', spec(row)))
 })
 
+test('targets mode requires explicit targets and keeps full reference identities', () => {
+  const use = (...rows) => prepareStudio(url, { ...spec(...rows), mode: 'targets' })
+  assert.equal(use(row)[0].key, job().key)
+  assert.equal(job().mode, 'full')
+  assert.throws(() => use(row, { ...row, id: 'other', targets: undefined }))
+  for (const mode of ['none', null, true]) assert.throws(() => prepareStudio(url, { ...spec(row), mode }))
+})
+
 test('reference binds path, target and environment but can move between local ports', () => {
   const frame = { width: 390, height: 844, elements: [{ id: 'main', x: 0, y: 0, width: 120, height: 48 }] }
   const reference = { version: 1, frames: [{ id: row.id, key: job().key, frame }] }

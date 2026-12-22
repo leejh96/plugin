@@ -1,6 +1,6 @@
 ---
 name: game-feel
-description: "버튼 입력, 이동, 상호작용, 획득의 손맛과 반응을 개선한다. 입력 지연·상태 확정·시각 및 음향 피드백의 타이밍을 구분한다. Game feel and feedback timing."
+description: "게임 입력·이동·획득의 손맛 개선. 지연, 판정과 시청각 피드백 타이밍 진단. Game feel."
 ---
 
 # 한 번의 행동이 전달되는 과정

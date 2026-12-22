@@ -1,6 +1,6 @@
 ---
 name: pixel-art
-description: "작은 격자에서 읽히는 도트 캐릭터와 소품, 픽셀 군집과 팔레트, 정수배 확대 및 이동 중 픽셀 떨림 교정에 사용한다. Pixel art and display scaling."
+description: "도트 캐릭터·소품 제작과 픽셀 군집·팔레트·정수배 확대·이동 떨림 교정. Pixel art."
 ---
 
 # 픽셀 단위 디자인

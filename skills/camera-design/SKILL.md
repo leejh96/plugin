@@ -1,6 +1,6 @@
 ---
 name: camera-design
-description: "게임의 1인칭·3인칭·쿼터뷰 카메라와 시안 비교 카메라의 시야각, 화면 구성, 가림과 움직임을 설계한다. Gameplay camera and framing."
+description: "게임과 시안 비교용 카메라의 시점·시야각·구도·가림·움직임 설계. Camera and framing."
 ---
 
 # 카메라가 지켜야 할 화면 공간

@@ -1,7 +1,6 @@
-import { existsSync, lstatSync, realpathSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
+import { isMain } from './cli.mjs'
 import { collect } from './feedback.mjs'
-import { readManifest } from './manifest.mjs'
+import { readEvidence } from './manifest.mjs'
 
 const usage = 'node scripts/analysis/judgment.mjs SET.json ANSWER.json [ANSWER.json ...]'
 const lenses = ['weight', 'asymmetry', 'spacing', 'color', 'identity', 'restraint']
@@ -71,24 +70,13 @@ export function judge(set, answers) {
   return { setId, task, selfReported, limits, reviews, retest }
 }
 
-function read(path) {
-  try {
-    const stat = lstatSync(path)
-    if (stat.isFile() && stat.nlink === 1) return readManifest(path, 512 * 1024)
-  } catch {
-    // File names and comments can identify reviewers.
-  }
-  throw Error('Expected an unlinked UTF-8 JSON file up to 512 KiB with unique keys')
-}
-
-const entry = process.argv[1]
-if (entry && existsSync(entry) && realpathSync(entry) === realpathSync(fileURLToPath(import.meta.url))) {
+if (isMain(import.meta.url)) {
   try {
     const [set, ...files] = process.argv.slice(2)
     if (set === '--help' && !files.length) console.log(usage)
     else {
       if (!files.length || files.length > 200) throw Error(usage)
-      console.log(JSON.stringify(judge(read(set), files.map(read)), null, 2))
+      console.log(JSON.stringify(judge(readEvidence(set), files.map(readEvidence)), null, 2))
     }
   } catch (error) {
     console.error(error.message)

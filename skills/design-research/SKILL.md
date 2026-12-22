@@ -1,6 +1,6 @@
 ---
 name: design-research
-description: "제품 화면·게임 미술의 레퍼런스를 조사하고 원문과 구현 조건을 비교해 옮길 원리와 한계를 찾는다. Product UI and game art research, source checks."
+description: "제품 UI·게임 미술 레퍼런스 조사, 출처 검증과 적용 조건 비교. Design research."
 ---
 
 # 레퍼런스에서 설계 기준을 찾기

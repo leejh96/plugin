@@ -1,6 +1,6 @@
 ---
 name: user-feedback
-description: "실제 사용자·디자인 전문가에게 시안을 평가받거나 기존 피드백을 재현하고 반영할 때 쓴다. Offline design studies, usability feedback and expert review. 자동 검수만 요청한 경우는 design-review."
+description: "실제 사용자·전문가 시안 평가와 받은 의견 재현·반영. Usability feedback. 자동 검토는 design-review."
 ---
 
 # 사용자와 전문가의 관찰을 실제 개선으로 연결하기

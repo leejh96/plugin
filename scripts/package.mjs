@@ -14,7 +14,7 @@ const hostFiles = [
   ...filesIn('tests', 'package.test.mjs runtime.test.mjs hosts-smoke.mjs'),
 ]
 const common = [
-  ...filesIn('docs', 'STUDIO.md TOKENS.md PATTERNS.md PARITY.md JUDGMENT.md'),
+  ...filesIn('docs', 'COMPARE.md STUDIO.md TOKENS.md PATTERNS.md PARITY.md JUDGMENT.md'),
   ...filesIn('scripts/analysis', 'studio.mjs studio-report.mjs tokens.mjs patterns.mjs parity.mjs judgment.mjs'),
   ...filesIn('tests', 'studio.test.mjs studio-smoke.mjs tokens.test.mjs patterns.test.mjs parity.test.mjs judgment.test.mjs'),
   ...filesIn('docs', 'AUDIT.md PLATFORMS.md OUTCOMES.md'),
@@ -25,7 +25,7 @@ const common = [
   ...filesIn('scripts/analysis', 'feedback.mjs replay.mjs'),
   ...filesIn('tests', 'profile.test.mjs baseline.test.mjs replay.test.mjs feedback.test.mjs feedback-smoke.mjs'),
   ...filesIn('docs', 'BATCH.md DIRECTIONS.md INVENTORY.md'),
-  ...filesIn('scripts/analysis', 'batch.mjs directions.mjs inventory.mjs manifest.mjs'),
+  ...filesIn('scripts/analysis', 'batch.mjs directions.mjs inventory.mjs manifest.mjs cli.mjs viewport.mjs'),
   ...filesIn('tests', 'batch.test.mjs directions.test.mjs'),
   'README.md', 'CHANGE_LOG.md', 'package.json',
   ...filesIn('docs', 'BLENDER-MCP.md BLENDER.md COPY.md DEVELOPMENT.md DOM.md PACKAGING.md REGIONS.md TESTING.md TOOLS.md'),

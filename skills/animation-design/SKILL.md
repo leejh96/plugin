@@ -1,6 +1,6 @@
 ---
 name: animation-design
-description: "캐릭터와 오브젝트의 키 포즈, 보행 접지, 루프, 보조 움직임, 리깅과 게임 애니메이션 전환을 제작하거나 진단한다. Animation and rig validation."
+description: "캐릭터·오브젝트의 키 포즈, 보행 접지, 루프, 리깅과 동작 전환 제작·진단. Animation and rigging."
 ---
 
 # 포즈를 맞춘 뒤 움직임을 다듬기

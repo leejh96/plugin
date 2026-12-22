@@ -1,6 +1,6 @@
 ---
 name: setup
-description: "Design Master에서 처음 3D 제작이나 웹·게임 브라우저 검수를 하거나 필요한 도구 설치를 요청할 때 사용한다. On-demand Blender Lab and Playwright MCP setup."
+description: "Design Master의 3D 제작과 브라우저 검수에 필요한 도구 최초 설치. Blender Lab and Playwright MCP setup."
 ---
 
 # 첫 사용 설정

@@ -4,6 +4,7 @@ import { createRequire } from 'node:module'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { inspect } from '../integrations/playwright/index.mjs'
+import { sampleTokens } from '../scripts/analysis/tokens.mjs'
 import { comparePatterns, samplePatterns } from '../scripts/analysis/patterns.mjs'
 
 const screen = (overrides = {}) => ({
@@ -65,6 +66,15 @@ test('browser sampler isolates content, semantic exceptions, clipping and bounds
   await page.setContent(html)
   const first = await page.evaluate(samplePatterns)
   assert.equal(first.signals.card.count, 5)
+  const survey = await page.evaluateHandle(sampleTokens, { share: true })
+  try {
+    assert.deepEqual(await page.evaluate(samplePatterns, survey), first)
+    await page.evaluate(() => { document.querySelector('article').style.transform = 'translateX(200vw)' })
+    assert.deepEqual(await page.evaluate(samplePatterns, survey), await page.evaluate(samplePatterns))
+  } finally {
+    await survey.dispose()
+    await page.setContent(html)
+  }
   assert.equal(first.signals.rounded.count, 5)
   assert.equal(first.signals.gradient.count, 10)
   assert.equal(first.signals.badge.count, 5)

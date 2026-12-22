@@ -1,6 +1,6 @@
 ---
 name: color-design
-description: "제품 테마·게임 팔레트에서 역할색, 상태별 명도 대비, 합성 배경과 색 공간 변환 오류를 분석하고 조율한다. UI color, palettes and color management."
+description: "제품·게임의 역할색, 테마 팔레트, 상태 대비와 색 공간 변환 오류 조율. UI color and palettes."
 ---
 
 # 색을 역할과 장면에 연결하기

@@ -1,6 +1,6 @@
 import { spawnSync, spawn } from 'node:child_process'
 import { join, dirname } from 'node:path'
-import { mkdtempSync, mkdirSync, readdirSync, existsSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, readdirSync, readFileSync, existsSync } from 'node:fs'
 import { once } from 'node:events'
 import { createInterface } from 'node:readline'
 import { tmpdir } from 'node:os'
@@ -35,6 +35,7 @@ function run(command, ...args) {
 }
 
 async function listCodex() {
+  const { version } = JSON.parse(readFileSync(root + '/package.json', 'utf8'))
   const child = spawn('codex', ['app-server'], {
     env,
     cwd: root,
@@ -46,7 +47,7 @@ async function listCodex() {
   const send = (msg) => child.stdin.write(JSON.stringify(msg) + '\n')
   const lines = createInterface({ input: child.stdout })
   try {
-    send({ id: 1, method: 'initialize', params: { clientInfo: { name: 'dm_check', version: '0.22.0' } } })
+    send({ id: 1, method: 'initialize', params: { clientInfo: { name: 'dm_check', version } } })
     for await (const line of lines) {
       const msg = JSON.parse(line)
       if (msg.error) throw Error(msg.error.message)

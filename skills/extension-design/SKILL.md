@@ -1,6 +1,6 @@
 ---
 name: extension-design
-description: "브라우저 확장 프로그램의 팝업·사이드 패널·옵션·페이지 내 도구를 설계한다. Chrome extension UI, tab changes, permission prompts and interrupted work."
+description: "브라우저 확장 프로그램의 팝업·사이드 패널·옵션·권한·탭 전환 설계. Browser extension UI."
 ---
 
 # 현재 탭과 작업 상태가 일치하는 확장 UI

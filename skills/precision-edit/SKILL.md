@@ -1,6 +1,6 @@
 ---
 name: precision-edit
-description: "특정 부위만 수정하거나 여러 지적을 한 번에 반영할 때 쓴다. 웹·앱·게임의 픽셀, 간격, 상태, 원본 유사도와 변경 금지 영역을 대조한다. Targeted visual fixes, reference matching and regression checks."
+description: "지정 부위·수치·상태만 수정하고 지적별 결과와 변경 금지 영역 확인. Targeted edits and regression checks."
 ---
 
 # 정밀 수정
@@ -41,12 +41,6 @@ description: "특정 부위만 수정하거나 여러 지적을 한 번에 반�
 [{"measure":{"selector":"#save","relativeTo":"#cancel","expect":{"gapX":12,"centerY":0},"tolerance":0.5}}]
 ```
 
-- **이미지**는 [시각 비교](../visual-comparison/SKILL.md)로 배율과 프레임부터 맞춘다. CSS 좌표와 PNG 픽셀의 비율은 실제 캡처 크기로 확인한다. 전체 화면 스크롤, 크롭 원점, 기기 배율을 반영한다. 수정 전후 자리를 모두 포함하되 이웃은 제외한다. 움직임·커서·시간 변화를 고정할 수 없으면 정적 영역 검사를 통과 근거로 쓰지 않는다.
-- 독립된 여러 위치가 실제로 바뀌어야 한다면 [영역별 비교](../../docs/REGIONS.md)를 쓴다. 예시의 수치는 해당 PNG에서 구한 값으로 바꾼다.
-
-```sh
-node scripts/analysis/regions.mjs before.png after.png --region badge,10,20,80,32 --region icon,104,20,24,24 --threshold 0
-```
-
+- **이미지**는 [시각 비교](../visual-comparison/SKILL.md)의 대상별 조건을 고정한다. [영역별 비교](../../docs/REGIONS.md)로 CSS 배율·스크롤·크롭 원점을 반영해 전후 위치와 이웃을 분리한다. 정적 비교가 불가능한 움직임·커서·시간 변화는 동작으로 재검증한다.
 - 강제 재배치가 의도된 반응형 화면, 조명 영향이 퍼지는 모델은 외부 픽셀의 완전 일치가 부적절할 수 있다. 범위를 사후에 넓혀 통과시키지 말고 보존할 기준점·색·상태를 별도로 비교한다. **달라졌다는 사실만으로 방향·크기·품질이 맞는지 알 수 없다.** 목표 수치와 출력물을 다시 대조한다.
 - [공통 검수](../../knowledge/review.md)에 따라 원래 번호 전부와 보존 조건, 영향을 받은 인접 상태를 최신 결과에 대조한다. 실패 항목을 고친 뒤 관련 통과 항목도 재실행한다. 번호별 실제 전후 차이와 증거를 남기고, 재현할 수 없었던 지적은 미검증으로 구분한다.

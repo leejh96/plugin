@@ -1,11 +1,11 @@
 import { createHash } from 'node:crypto'
-import { existsSync, lstatSync, mkdirSync, realpathSync, writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { isMain } from './cli.mjs'
 import { inspect } from '../../integrations/playwright/index.mjs'
-import { plan } from '../capture.mjs'
+import { viewport } from './viewport.mjs'
 import { renderStudio } from './studio-report.mjs'
 import { readManifest } from './manifest.mjs'
 import { samplePatterns, comparePatterns } from './patterns.mjs'
@@ -22,10 +22,11 @@ const validName = id => typeof id === 'string' && /^[a-z][a-z0-9_-]{0,31}$/.test
 const fail = msg => { throw Error(msg) }
 
 export function prepareStudio(base, spec, reference) {
-  plan(base)
-  if (!fields(spec, ['version', 'cases']) || spec.version !== 1 ||
+  viewport(base)
+  const { mode = 'full' } = spec ?? {}
+  if (!fields(spec, ['version', 'cases', 'mode']) || !['full', 'targets'].includes(mode) || spec.version !== 1 ||
       !Array.isArray(spec.cases) || !spec.cases.length || spec.cases.length > 32)
-    fail('Expected version 1 and 1..32 cases')
+    fail('Expected version 1, mode full or targets and 1..32 cases')
   const ids = new Set()
   const jobs = Array.from(spec.cases, (row, i) => {
     const invalid = () => fail('Invalid studio case ' + (i + 1))
@@ -36,7 +37,7 @@ export function prepareStudio(base, spec, reference) {
         row.path.length > 2048 || /[\\\p{Cc}]/u.test(row.path))) invalid()
     const url = new URL(row.path ?? base, base)
     if (url.origin !== new URL(base).origin) invalid()
-    const { width, height } = plan(url.href, row.size)
+    const { width, height } = viewport(url.href, row.size)
     const { id, browser, locale = 'ko-KR', scheme = 'light', motion = 'no-preference',
       scale = 1, touch = false, ready, targets, compare = {} } = row
     if (!['light','dark'].includes(scheme) || !['reduce','no-preference'].includes(motion) ||
@@ -46,13 +47,13 @@ export function prepareStudio(base, spec, reference) {
     try {
       if (Intl.getCanonicalLocales(locale).length !== 1) invalid()
       if (targets !== undefined) validateTargets(targets)
-      if (row.compare !== undefined && !targets) invalid()
+      if ((row.compare !== undefined || mode === 'targets') && !targets) invalid()
       validateParityOptions(compare)
     } catch { invalid() }
     const profile = { browser, width, height, locale, scheme, motion, scale, touch }
     const key = hash({ id, profile, path: url.pathname + url.search + url.hash, ready,
       targets: targets?.map(({ id, selector }) => ({ id, selector })) })
-    return { id, url: url.href, profile, ready, targets, compare, key }
+    return { id, url: url.href, profile, ready, targets, compare, key, mode }
   })
   if (reference !== undefined) {
     const invalid = () => fail('Reference is incomplete or does not match the capture plan')
@@ -82,6 +83,23 @@ function launch(pw, name) {
 
 const write = (dir, name, data) => writeFileSync(join(dir, name), data, { flag: 'wx', mode: 0o600 })
 const save = (dir, name, value) => write(dir, name + '.json', JSON.stringify(value, null, 2) + '\n')
+
+// A single page-local snapshot supplies clipping rectangles and font digests.
+// The handle is disposed before capturing the screenshot, including on failed reads.
+async function samplePage(page, { mode, targets }) {
+  if (mode === 'targets') return { frame: await page.evaluate(sampleFrame, targets) }
+  const survey = await page.evaluateHandle(sampleTokens, { share: true })
+  try {
+    const [tokens, patterns, frame] = await Promise.all([
+      survey.evaluate(data => data.tokens),
+      page.evaluate(samplePatterns, survey),
+      targets && page.evaluate(sampleFrame, { targets, survey }),
+    ])
+    return { tokens, patterns, frame }
+  } finally {
+    await survey.dispose()
+  }
+}
 
 async function observe(browser, job, dir, row) {
   const { width, height, locale, scale, scheme, motion, touch } = job.profile
@@ -157,9 +175,7 @@ async function observe(browser, job, dir, row) {
     if (typeof actual.overflow !== 'boolean') fail('Invalid viewport')
     row.overflow = actual.overflow
     row.incompleteImages = actual.incompleteImages
-    const tokens = await page.evaluate(sampleTokens)
-    const patterns = await page.evaluate(samplePatterns)
-    const frame = job.targets && await page.evaluate(sampleFrame, job.targets)
+    const { tokens, patterns, frame } = await samplePage(page, job)
     if (frame) {
       validateFrame(frame)
       if (frame.elements.length !== job.targets.length ||
@@ -186,10 +202,13 @@ async function observe(browser, job, dir, row) {
 }
 
 export async function runStudio(pw, jobs, directory) {
+  const mode = jobs[0]?.mode
+  if (jobs.some(job => job.mode !== mode)) fail('Expected a single analysis mode')
   const dir = resolve(directory)
   mkdirSync(dir, { mode: 0o700 })
   const cases = [], tokens = [], patterns = [], frames = []
   const browsers = new Map()
+  let screens = 0
   try {
     for (const job of jobs) {
       const { id, profile, key } = job
@@ -202,9 +221,9 @@ export async function runStudio(pw, jobs, directory) {
         row.version = browser.version()
         row.stage = 'context'
         const sample = await observe(browser, job, dir, row)
-        tokens.push(sample.tokens)
-        patterns.push(sample.patterns)
-        row.screen = tokens.length
+        if (sample.tokens) tokens.push(sample.tokens)
+        if (sample.patterns) patterns.push(sample.patterns)
+        row.screen = ++screens
         if (sample.frame && !job.reference) frames.push({ id, key, frame: sample.frame })
       } catch {
         // Playwright errors may contain a URL, page text or selectors. Expose only the failed stage.
@@ -218,6 +237,7 @@ export async function runStudio(pw, jobs, directory) {
   const status = cases.some(c => c.status === 'failed') ? 'failed'
     : cases.every(c => c.status === 'captured') ? 'captured' : 'unverified'
   const summary = { status, platform: process.platform, cases }
+  if (mode === 'targets') summary.mode = mode
   save(dir, 'summary', summary)
   const system = tokens.length ? summarizeTokens(tokens) : null
   const comparison = patterns.length ? comparePatterns(patterns) : null
@@ -229,16 +249,12 @@ export async function runStudio(pw, jobs, directory) {
   return summary
 }
 
-function load(path, limit) {
-  const stat = lstatSync(path)
-  if (!stat.isFile() || stat.nlink !== 1) fail('Expected a regular unlinked JSON file')
-  return readManifest(path, limit)
-}
-
 async function main([base, file, out, ref, ...rest]) {
   if (base === '--help') return console.log(usage)
   if (!base || !file || !out?.trim() || rest.length) fail(usage)
-  const jobs = prepareStudio(base, load(file, 256 * 1024), ref === undefined ? undefined : load(ref, 4 * 1024 * 1024))
+  const spec = readManifest(file, 256 * 1024, { unlinked: true })
+  const reference = ref === undefined ? undefined : readManifest(ref, 4 * 1024 * 1024, { unlinked: true })
+  const jobs = prepareStudio(base, spec, reference)
   const home = process.env.DESIGN_MASTER_HOME || join(homedir(), '.design-master')
   const env = await inspect(home)
   if (!env.installed) fail('Playwright not installed')
@@ -248,8 +264,7 @@ async function main([base, file, out, ref, ...rest]) {
   process.exitCode = { captured: 0, failed: 1, unverified: 3 }[result.status]
 }
 
-const entry = process.argv[1]
-if (entry && existsSync(entry) && realpathSync(entry) === realpathSync(fileURLToPath(import.meta.url))) {
+if (isMain(import.meta.url)) {
   main(process.argv.slice(2)).catch(error => {
     console.error(error.code ? 'Cannot read plan or write output' : error.message)
     process.exitCode = 2

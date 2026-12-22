@@ -1,6 +1,6 @@
 ---
 name: copy-review
-description: "게임·웹·앱·도구의 불필요한 설명과 AI식 장식 문구를 줄이고, 글을 가린 상태에서 시각적 단서와 조작 가능성을 확인한다. Use for text-heavy UI, redundant instructions and progressive disclosure."
+description: "과한 UI 설명·중복 안내·AI식 문구를 가려 보고 행동과 필수 단서를 보존하며 축약. UI copy review."
 ---
 
 # 설명을 쓰기 전에 화면으로 풀기

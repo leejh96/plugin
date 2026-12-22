@@ -1,6 +1,6 @@
 ---
 name: concept-art
-description: "웹·앱 화면과 게임 UI, 캐릭터, 건축물, 환경의 시안을 제작·비교하고 선택한 방향을 제작 기준으로 넘긴다. Product UI concepts and game concept art."
+description: "웹·앱·게임 UI, 캐릭터·건축·환경의 서로 다른 시안 제작·비교와 방향 확정. UI concepts and game concept art."
 ---
 
 # 시안을 보고 선택할 수 있게 만들기

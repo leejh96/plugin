@@ -1,6 +1,6 @@
 ---
 name: icon-design
-description: "앱·웹 도구 모음, 게임 아이템, 미니맵 표식, 배지의 아이콘 세트를 제작하고 작은 표시 크기와 상태 구별을 검수한다. UI icons, game glyphs and badges."
+description: "앱·웹·게임 아이콘 세트 제작과 작은 크기·상태 구별 검수. Icons, glyphs and badges."
 ---
 
 # 아이콘 세트와 상태 구별

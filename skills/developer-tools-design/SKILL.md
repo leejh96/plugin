@@ -1,6 +1,6 @@
 ---
 name: developer-tools-design
-description: "CLI·터미널 출력, IDE 확장, API 문서·개발자 콘솔에서 명령 발견, 오류 복구, 복사와 자동화 호환성을 설계하거나 검토한다. Developer tool UX."
+description: "CLI·터미널·IDE 확장·API 문서·개발자 콘솔의 사용성, 복사·오류 복구·자동화 호환성. Developer UX."
 ---
 
 # 처음 쓰는 사람과 이미 쓰는 스크립트

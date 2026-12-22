@@ -1,6 +1,6 @@
 ---
 name: side-scroller-design
-description: "횡스크롤 게임의 플레이 평면, 점프 궤적과 보이는 착지 지점, 3D 배경의 시차와 카메라 경계를 설계한다. 2.5D side-scrolling stages and platform readability."
+description: "횡스크롤 게임의 이동 평면·점프·착지점·배경 시차·카메라 경계 설계. Side-scrolling stages."
 ---
 
 # 옆에서 보이는 길과 실제로 닿는 길

@@ -1,6 +1,6 @@
 ---
 name: environment-design
-description: "기존 게임의 행성 화풍을 분석하고 3D 지형, 호수와 숲, 도시 외곽의 원근, 계절별 분위기와 장면 밀도를 설계한다. Environment art, procedural terrain and biome composition."
+description: "게임 행성 화풍 분석, 3D 지형·호수·숲·도시 원경과 계절별 장면 구성. Environment art and terrain."
 ---
 
 # 앞으로 나아가고 싶은 장면

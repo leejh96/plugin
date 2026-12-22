@@ -1,6 +1,6 @@
 ---
 name: game-ui-design
-description: "상점, 인벤토리, 설정, 결과창 같은 게임 메뉴의 배치와 시각적 위계를 설계·구현하거나 과한 설명과 중복 문구를 줄일 때 사용한다. 플레이 중 상시 표시에는 hud-design을 우선한다. Shop, inventory, menu visuals and UI microcopy."
+description: "게임 상점·가방·설정·결과창의 배치·위계·문구 설계와 수정. Game menus. 상시 표시는 hud-design."
 ---
 
 # 게임 메뉴 설계

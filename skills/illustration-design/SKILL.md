@@ -1,6 +1,6 @@
 ---
 name: illustration-design
-description: "제품의 첫 사용·빈 화면·결과 삽화와 게임 키 비주얼, 사건 일러스트, 캐릭터 원화, 대사 삽화의 구도·색면·크롭을 설계하고 제작·검수한다. Product illustration, empty states, game key art and narrative illustration."
+description: "첫 사용·빈 화면·결과 삽화, 게임 키 비주얼·캐릭터 원화·사건 및 대사 삽화 제작. Product and game illustration."
 ---
 
 # 제품 삽화와 게임 원화

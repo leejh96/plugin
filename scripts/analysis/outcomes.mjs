@@ -1,6 +1,4 @@
-import { existsSync, lstatSync, realpathSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-import { readManifest } from './manifest.mjs'
+import { checkFile, isMain } from './cli.mjs'
 
 const usage = 'node scripts/analysis/outcomes.mjs FILE.json'
 const text = value => typeof value === 'string' && value.length <= 256 && value.trim().length > 0
@@ -170,29 +168,4 @@ export function checkOutcomes(spec) {
   return { ok: cases.every(row => !row.failures.length), cases }
 }
 
-function read(file) {
-  try {
-    const stat = lstatSync(file)
-    if (stat.isFile() && stat.nlink === 1) return readManifest(file, 512 * 1024)
-  } catch {
-    // File errors can contain private paths or fragments of the supplied evidence.
-  }
-  throw Error('Expected an unlinked UTF-8 JSON file up to 512 KiB with unique keys')
-}
-
-const entry = process.argv[1]
-if (entry && existsSync(entry) && realpathSync(entry) === realpathSync(fileURLToPath(import.meta.url))) {
-  try {
-    const [file, ...extra] = process.argv.slice(2)
-    requireData(file && !extra.length, usage)
-    if (file === '--help') console.log(usage)
-    else {
-      const result = checkOutcomes(read(file))
-      console.log(JSON.stringify(result, null, 2))
-      if (!result.ok) process.exitCode = 1
-    }
-  } catch (error) {
-    console.error(error.message)
-    process.exitCode = 2
-  }
-}
+if (isMain(import.meta.url)) checkFile(usage, checkOutcomes)

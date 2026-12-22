@@ -1,5 +1,5 @@
-import { closeSync, existsSync, fstatSync, openSync, readSync, realpathSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
+import { closeSync, fstatSync, openSync, readSync } from 'node:fs'
+import { isMain } from './cli.mjs'
 
 const usage = 'node scripts/analysis/grove.mjs path.json'
 
@@ -165,8 +165,7 @@ function readInput(path) {
   }
 }
 
-const entry = process.argv[1]
-if (entry && existsSync(entry) && realpathSync(entry) === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   try {
     requireValid(process.argv.length === 3, usage)
     const report = auditGrove(readInput(process.argv[2]))

@@ -1,6 +1,6 @@
 ---
 name: asset-validation
-description: "게임용 3D 에셋의 GLB 반출, 재임포트, 크기·삼각형·재질·텍스처·뼈대·액션 누락과 2D 이미지 납품 조건을 검증한다. Asset QA and round trip."
+description: "3D GLB 반출·재임포트와 재질·뼈대·동작 누락, 2D 납품 규격 검증. Asset QA and round trip."
 ---
 
 # 에셋 인수 검사

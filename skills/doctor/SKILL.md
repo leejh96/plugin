@@ -1,6 +1,6 @@
 ---
 name: doctor
-description: "Design Master 설치, 서버 연결, 브라우저·Blender 시작 실패와 버전 문제를 진단한다. Troubleshoot missing tools and failed MCP handshakes."
+description: "Design Master 설치·버전, 브라우저·Blender 시작 및 MCP 연결 실패 진단. Troubleshooting."
 ---
 
 # 부작용 없는 검사부터

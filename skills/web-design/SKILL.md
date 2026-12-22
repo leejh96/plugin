@@ -1,6 +1,6 @@
 ---
 name: web-design
-description: "랜딩 페이지, 기업 사이트, 포트폴리오, 긴 글과 웹 폼을 제작하고 반응형 배치·잘림·로딩 중 밀림을 고친다. Responsive websites, editorial layouts and web forms."
+description: "랜딩·기업 사이트·포트폴리오·긴 글·웹 폼 제작, 반응형 잘림과 로딩 중 밀림 교정. Responsive web design."
 ---
 
 # 첫 화면에서 다음 행동까지

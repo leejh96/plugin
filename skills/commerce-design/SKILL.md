@@ -1,6 +1,6 @@
 ---
 name: commerce-design
-description: "쇼핑몰의 상품 비교·옵션 선택부터 장바구니, 주문·결제, 구독과 취소 상태까지 구매 경험을 설계하고 검수한다. E-commerce checkout UX. 게임 재화 전용 상점은 game-ui-design을 먼저 쓴다."
+description: "쇼핑몰 상품 비교·장바구니·결제·구독 취소 설계와 검수. E-commerce checkout. 게임 상점은 game-ui-design."
 ---
 
 # 선택한 상품부터 확정 금액까지

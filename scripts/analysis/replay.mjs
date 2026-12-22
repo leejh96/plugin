@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto'
-import { existsSync, lstatSync, mkdirSync, realpathSync, writeFileSync } from 'node:fs'
+import { lstatSync, mkdirSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { isMain } from './cli.mjs'
 import { launch } from '../../integrations/playwright/index.mjs'
 import { capture, CaptureMismatch, plan } from '../capture.mjs'
 import { readManifest } from './manifest.mjs'
@@ -96,8 +96,7 @@ async function main([url, file, out, flag, ...extra]) {
   if (result.status !== 'matched') process.exitCode = 1
 }
 
-const entry = process.argv[1]
-if (entry && existsSync(entry) && realpathSync(entry) === realpathSync(fileURLToPath(import.meta.url))) {
+if (isMain(import.meta.url)) {
   main(process.argv.slice(2)).catch(error => {
     console.error(error.message)
     process.exitCode = 2

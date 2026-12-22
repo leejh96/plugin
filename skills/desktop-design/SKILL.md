@@ -1,6 +1,6 @@
 ---
 name: desktop-design
-description: "Windows·macOS·Linux 데스크톱 앱과 Electron·Tauri에서 다중 창, 메뉴·단축키, 패널, 제목 표시줄과 화면 배율 문제를 설계·진단한다. Desktop application UI."
+description: "Windows·macOS·Linux, Electron·Tauri 앱의 다중 창·메뉴·단축키·배율 설계와 진단. Desktop UI."
 ---
 
 # 창을 옮기고 키보드로 돌아와도 같은 작업 이어가기

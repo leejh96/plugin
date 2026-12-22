@@ -1,6 +1,6 @@
 ---
 name: dashboard-design
-description: "SaaS 대시보드·ERP·백오피스의 요약, 조건 검색, 대량 선택, 편집과 권한별 업무 화면을 설계하거나 검수한다. Admin tables, filters and bulk actions. 차트 자체의 눈금과 지표 표현은 data-visualization을 쓴다."
+description: "SaaS·ERP·관리자 목록의 검색·대량 선택·편집·권한 설계와 검수. Admin dashboards. 차트는 data-visualization."
 ---
 
 # 대시보드와 업무 화면

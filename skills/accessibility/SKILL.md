@@ -1,6 +1,6 @@
 ---
 name: accessibility
-description: "웹·앱·게임의 접근성 진단과 개선. 키보드·패드·낭독기, 확대, 양식 오류, 색각·대비, 자막, 움직임 감소를 실제 과제로 검증한다. Accessibility and inclusive play."
+description: "웹·앱·게임 접근성 검수와 개선. 키보드·패드·낭독기·확대·대비·자막·동작 감소. Accessibility."
 ---
 
 # 같은 과제를 다른 감각과 입력으로 수행하기

@@ -79,6 +79,18 @@ try {
   const drift = await run('wrong', ref)
   assert.equal(drift.status, 'failed')
   assert.deepEqual(drift.cases[0].parity.differences.map(d => d.field), ['color'])
+  const focused = async (dir, label, reference) => {
+    state = label
+    const jobs = prepareStudio(url, { version: 1, mode: 'targets', cases: [sample] }, reference)
+    return runStudio(pw, jobs, join(root, dir))
+  }
+  assert.equal((await focused('baseline', 'normal')).status, 'captured')
+  assert.deepEqual(read('baseline', 'frames'), ref)
+  assert.deepEqual(Object.keys(read('baseline', 'phone')), ['frame'])
+  for (const file of ['system.json', 'patterns.json']) assert.ok(!existsSync(join(root, 'baseline', file)))
+  assert.doesNotMatch(readFileSync(join(root, 'baseline', 'index.html'), 'utf8'), /system\.json|patterns\.json/)
+  assert.deepEqual((await focused('focused', 'wrong', ref)).cases[0].parity, drift.cases[0].parity)
+  assert.equal((await focused('failed', 'broken', ref)).status, 'unverified')
   const hidden = await run('missing', ref, { exceptions: [
     { id: 'cta', field: 'missing', reason: 'retired', approved: false },
   ] })

@@ -1,6 +1,6 @@
 ---
 name: billboard-design
-description: "3D 공간에서 카메라를 향하는 2D 캐릭터, 나무, 방향별 스프라이트의 회전·크기·발 고정을 다룬다. Billboard orientation, directional sprites and pivot drift in 2.5D."
+description: "3D 카메라를 향하는 2D 캐릭터·나무·방향별 스프라이트의 회전·크기·발 고정. Billboard sprites."
 ---
 
 # 카메라를 향하는 그림

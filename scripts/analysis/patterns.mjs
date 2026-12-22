@@ -1,5 +1,5 @@
 // Self-contained for page.evaluate. Keep text, selectors and computed CSS inside the page.
-export async function samplePatterns() {
+export async function samplePatterns(survey) {
   const context = { shell: 0, list: 0, selection: 0, meaning: 0 }
   const regions = {
     shell: 'nav,[role=navigation],[role=banner],[role=contentinfo],:is(header,footer,aside):not(:is(main,[role=main],article,section) *)',
@@ -9,22 +9,29 @@ export async function samplePatterns() {
   }
   const viewport = [innerWidth, innerHeight]
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT)
-  const candidates = []
+  const candidates = [], pendingBoxes = [], visible = new Set()
   let scanned = 0
   for (; scanned < 2500; scanned++) {
     const el = walker.nextNode()
     if (!el) break
     if (!(el instanceof HTMLElement) || Reflect.get(HTMLElement.prototype, 'isContentEditable', el) ||
         Element.prototype.closest.call(el, 'script,style,input,textarea,select,option,noscript,:is(button,[role=button]) *')) continue
+    const observed = survey?.boxes.get(el)
     const r = Element.prototype.getBoundingClientRect.call(el)
     if (r.width < 2 || r.height < 2 || r.right <= 0 || r.bottom <= 0 || r.left >= innerWidth || r.top >= innerHeight) continue
-    if (Element.prototype.checkVisibility.call(el, { checkOpacity: true, checkVisibilityCSS: true })) candidates.push(el)
+    if (!Element.prototype.checkVisibility.call(el, { checkOpacity: true, checkVisibilityCSS: true })) continue
+    candidates.push({ el, r })
+    // Reuse clipping only for unchanged geometry. A transition can start between the two reads.
+    const prior = observed?.boundingClientRect
+    if (!prior || r.x !== prior.x || r.y !== prior.y || r.width !== prior.width || r.height !== prior.height)
+      pendingBoxes.push(el)
+    else if (observed.intersectionRect.width > 0 && observed.intersectionRect.height > 0) visible.add(el)
   }
   let truncated = scanned === 2500 && !!walker.nextNode()
   // A client rectangle alone includes content fully clipped by a scrolling ancestor.
-  const visible = new Set()
-  if (candidates.length) await new Promise((resolve, reject) => {
-    let pending = candidates.length
+  // Standalone use or a body extending beyond the token walker limit.
+  if (pendingBoxes.length) await new Promise((resolve, reject) => {
+    let pending = pendingBoxes.length
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
         observer.unobserve(entry.target)
@@ -41,7 +48,7 @@ export async function samplePatterns() {
       observer.disconnect()
       reject(Error('Pattern visibility check timed out'))
     }, 3000)
-    for (const el of candidates) observer.observe(el)
+    for (const el of pendingBoxes) observer.observe(el)
   })
 
   const signals = {}
@@ -59,7 +66,7 @@ export async function samplePatterns() {
     row.count++
     if (row.examples.length < 4) row.examples.push(box)
   }
-  for (const el of candidates) {
+  for (const { el, r } of candidates) {
     if (!visible.has(el)) continue
     const matches = selector => Element.prototype.matches.call(el, selector)
     const region = Object.keys(regions).find(key => Element.prototype.closest.call(el, regions[key]))
@@ -67,7 +74,6 @@ export async function samplePatterns() {
       context[region]++
       continue
     }
-    const r = Element.prototype.getBoundingClientRect.call(el)
     const box = [r.x, r.y, r.width, r.height].map(Math.round)
     const style = getComputedStyle(el)
     const image = style.backgroundImage.slice(0, 2048)

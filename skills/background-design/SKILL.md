@@ -1,6 +1,6 @@
 ---
 name: background-design
-description: "2D 스테이지 배경과 원경·중경·전경 레이어, 스크롤 시차, 반복 구간과 카메라 줌에서 생기는 빈틈을 설계하고 검토한다. 2D environments and scrolling parallax."
+description: "2D 배경 레이어와 스크롤 시차, 반복·줌 경계의 빈틈 설계와 검수. 2D backgrounds and parallax."
 ---
 
 # 움직이는 2D 배경

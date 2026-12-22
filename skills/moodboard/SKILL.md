@@ -1,6 +1,6 @@
 ---
 name: moodboard
-description: "브랜드·제품·게임의 분위기를 시각 자료와 글자·형태·재질·빛의 선택 기준으로 구체화한다. Mood boards and visual vocabulary before choosing a direction."
+description: "브랜드·제품·게임의 분위기와 글자·형태·재질·빛의 선택 기준을 시각 자료로 정리. Mood boards."
 ---
 
 # 말로 표현한 느낌을 그림의 근거로 바꾸기

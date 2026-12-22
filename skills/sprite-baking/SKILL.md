@@ -1,6 +1,6 @@
 ---
 name: sprite-baking
-description: "3D 모델에서 2D·2.5D용 방향별 투명 스프라이트 시트와 발밑 피벗을 만들거나 방향을 바꿀 때 발생하는 크기·접지 오차를 검증한다. Bake a static GLB to a directional sprite atlas in Blender."
+description: "Blender에서 3D GLB를 방향별 투명 스프라이트 시트로 굽고 크기·접지·피벗 검증. Sprite baking."
 ---
 
 # 3D 모델에서 방향별 스프라이트 만들기

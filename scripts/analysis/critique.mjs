@@ -1,7 +1,7 @@
 import { randomInt } from 'node:crypto'
-import { existsSync, mkdirSync, realpathSync, writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { isMain } from './cli.mjs'
 import { parseArgs } from 'node:util'
 import { readPng } from './compare.mjs'
 import { encodePng } from './png.mjs'
@@ -684,8 +684,7 @@ function main() {
   console.log(JSON.stringify(summary))
 }
 
-const entry = process.argv[1]
-if (entry && existsSync(entry) && realpathSync(entry) === realpathSync(fileURLToPath(import.meta.url))) {
+if (isMain(import.meta.url)) {
   try {
     main()
   } catch (error) {

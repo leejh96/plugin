@@ -149,6 +149,12 @@ function rpc(src) {
     '})'
   return { command: process.execPath, args: ['-e', script] }
 }
+test('MCP handshake matches the installed package', async () => {
+  const { name, version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url)))
+  const recipe = rpc("if(method==='initialize'){global.info=params.clientInfo;return answer(id,{protocolVersion:'2025-11-25',capabilities:{tools:{}}})}answer(id,{tools:[global.info]})")
+  await withMcp(recipe, async client => assert.deepEqual(await client.list(), [{ name, version }]))
+})
+
 const greeting =
   "if(method==='initialize')return answer(id,{protocolVersion:'2025-11-25',capabilities:{tools:{}}});"
 test('handles pagination and propagates Blender failures even when isError is false', async () => {

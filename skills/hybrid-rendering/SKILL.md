@@ -1,6 +1,6 @@
 ---
 name: hybrid-rendering
-description: "2D 그림이 3D 장면에 붙인 스티커처럼 보일 때 조명·색·접지 그림자·안개·픽셀 밀도를 맞춘다. Hybrid 2D/3D lighting and compositing for 2.5D."
+description: "2D 그림과 3D 장면의 빛·색·접지 그림자·안개·픽셀 밀도 일치. Hybrid 2.5D compositing."
 ---
 
 # 같은 장소에 있는 것처럼 보이게 만들기

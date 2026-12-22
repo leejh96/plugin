@@ -1,6 +1,6 @@
 ---
 name: sprite-design
-description: "2D 캐릭터, 생명체, 오브젝트의 프레임 애니메이션과 스프라이트 시트, 피벗, 타이밍, 잘라내기 및 게임 임포트를 다룬다. Frame animation and sprite sheets."
+description: "2D 캐릭터와 물체의 프레임 애니메이션·시트·피벗·타이밍·잘라내기와 임포트. Sprite sheets."
 ---
 
 # 프레임 기반 게임 애니메이션

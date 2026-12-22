@@ -1,7 +1,10 @@
+import { readFileSync } from 'node:fs'
 import { spawn } from 'node:child_process'
 import { createInterface } from 'node:readline'
 import { once } from 'node:events'
 import { setTimeout as delay } from 'node:timers/promises'
+
+const { name, version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
 
 // A short-lived stdio *client*. No socket, shell or extra MCP server to register.
 export async function withMcp(recipe, work, { cwd, timeout = 60000 } = {}) {
@@ -72,7 +75,7 @@ export async function withMcp(recipe, work, { cwd, timeout = 60000 } = {}) {
     const init = await request('initialize', {
       protocolVersion: '2025-11-25',
       capabilities: {},
-      clientInfo: { name: 'design-master', version: '0.22.0' },
+      clientInfo: { name, version },
     })
     if (
       !['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'].includes(init.protocolVersion) ||

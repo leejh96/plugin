@@ -1,6 +1,6 @@
 ---
 name: art-optimization
-description: "게임 장면의 프레임 시간, 반복 메시, 드로콜, 텍스처, 재질 비용을 측정하고 실루엣과 조작 피드백을 유지하며 최적화한다. Art performance budgets."
+description: "게임 프레임 시간·드로콜·메시·재질·텍스처 비용 측정 및 최적화. Art performance budgets."
 ---
 
 # 시각적 손실이 작은 최적화

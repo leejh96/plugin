@@ -1,6 +1,6 @@
 ---
 name: ui-motion
-description: "웹·앱·게임 UI의 패널, 선택, 진행, 보상 동작을 다듬는다. 전환 타이밍, 연타, 역방향, 중단과 동작 감소를 검증한다. Interruptible UI motion and feedback."
+description: "웹·앱·게임 UI의 전환·선택·진행·보상 동작과 연타·역행·중단·동작 감소 검증. UI motion."
 ---
 
 # UI 움직임 설계

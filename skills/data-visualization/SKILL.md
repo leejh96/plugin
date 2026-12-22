@@ -1,6 +1,6 @@
 ---
 name: data-visualization
-description: "차트·통계 지도·실시간 그래프의 비교 축, 분모, 결측값, 강조와 대체 표현을 설계·검수한다. Charts, maps and live visualizations. 목록 일괄 처리와 권한 흐름은 dashboard-design을 쓴다."
+description: "차트·통계 지도·실시간 그래프의 축·분모·결측값·강조·대체 표현 검수와 설계. Charts and maps."
 ---
 
 # 숫자를 어떤 차이로 읽게 할 것인가

@@ -1,6 +1,6 @@
 ---
 name: typography
-description: "한글·영문·숫자가 섞인 화면의 글꼴과 크기 위계, 기준선, 행간·자간, 줄바꿈, 폰트 교체 시 밀림과 잘림을 설계·수정한다. Product typography, mixed scripts and text fit."
+description: "한글·영문·숫자 혼용 화면의 서체 위계·기준선·행간·자간·줄바꿈과 글꼴 교체 밀림 교정. Typography."
 ---
 
 # 글자가 실제로 놓이는 자리 맞추기

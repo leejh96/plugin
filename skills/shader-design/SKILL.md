@@ -1,6 +1,6 @@
 ---
 name: shader-design
-description: "게임에서 얼음·물·홀로그램·표면 왜곡 등 사용자 셰이더를 설계하고 좌표, 색, 정렬, 성능 문제를 진단한다. Real-time shader effects."
+description: "게임의 얼음·물·홀로그램·왜곡 셰이더와 좌표·색·정렬·비용 진단. Real-time shaders."
 ---
 
 # 화면에서 필요한 신호부터 셰이더로 옮기기

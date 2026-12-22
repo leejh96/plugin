@@ -1,6 +1,6 @@
 ---
 name: material-design
-description: "얼음·금속·도장·천 등 표면의 물성, 재질 구분과 Blender에서 게임 엔진으로 옮길 때의 외관 차이를 다룬다. Materials, texture channels and glTF."
+description: "얼음·금속·천 등 표면 물성과 Blender에서 엔진으로 옮긴 재질·텍스처 차이 진단. glTF materials."
 ---
 
 # 표면을 읽을 수 있는 재질

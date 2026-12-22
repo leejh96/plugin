@@ -1,6 +1,6 @@
 ---
 name: interactive-web
-description: "스크롤로 전개되는 웹 이야기, 시차 효과, 드래그 탐색, WebGL 제품 뷰어와 3D 웹 전환을 만들고 중단·역행·저사양 대안을 검증한다. Scroll storytelling and interactive 3D web."
+description: "스크롤 서사·시차·드래그·WebGL 제품 뷰어와 3D 웹 전환 제작, 중단·저사양 대응. Interactive web."
 ---
 
 # 입력과 장면을 연결하기

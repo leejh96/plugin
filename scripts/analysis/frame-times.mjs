@@ -1,5 +1,5 @@
-import { closeSync, existsSync, fstatSync, openSync, readSync, realpathSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
+import { closeSync, fstatSync, openSync, readSync } from 'node:fs'
+import { isMain } from './cli.mjs'
 
 const usage = 'node scripts/analysis/frame-times.mjs run.json'
 const MAX_INTERVALS = 1_000_000
@@ -73,8 +73,7 @@ function readInput(path) {
   }
 }
 
-const entry = process.argv[1]
-if (entry && existsSync(entry) && realpathSync(entry) === realpathSync(fileURLToPath(import.meta.url))) {
+if (isMain(import.meta.url)) {
   try {
     requireValid(process.argv.length === 3, usage)
     const summary = summarizeFrameTimes(readInput(process.argv[2]))

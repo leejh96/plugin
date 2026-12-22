@@ -1,6 +1,6 @@
 ---
 name: update
-description: "Design Master의 잠금 버전과 설치된 Blender·Playwright 연동을 점검하고 승인받은 도구만 맞춘다. Update managed integration dependencies."
+description: "Design Master의 잠금 버전과 설치된 Blender·Playwright 연동을 비교해 승인된 도구 갱신. Update dependencies."
 ---
 
 # 버전 전환과 복구

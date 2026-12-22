@@ -1,6 +1,6 @@
 # Design Master
 
-**0.22.0** · Codex, Claude Code, Antigravity에서 쓰는 디자인 플러그인입니다. 기존 게임 제작과 검수에 웹, 앱, 업무 서비스, 개발 도구와 공간 인터페이스를 더했습니다. 70개 스킬 중 필요한 분야를 골라 씁니다.
+**0.23.0** · Codex, Claude Code, Antigravity에서 쓰는 디자인 플러그인입니다. 기존 게임 제작과 검수에 웹, 앱, 업무 서비스, 개발 도구와 공간 인터페이스를 더했습니다. 70개 스킬 중 필요한 분야를 골라 씁니다.
 
 [아트 디렉터](skills/art-director/SKILL.md)로 시작하거나 원하는 작업을 직접 요청하세요. 기존 스타일과 기술 제약을 확인하고, 사용자가 보는 화면과 실제 조작을 함께 검토합니다. 일반 UI는 설명을 덧붙이기 전에 배치와 상태 표시로 해결합니다. 설계 지침과 실행 도구를 구분합니다. 네이티브 앱·헤드셋·보조기기의 실제 동작 확인에는 해당 환경이 필요합니다.
 
@@ -10,9 +10,9 @@
 
 [설치 파일 생성·검증](docs/PACKAGING.md) · [변경 이력](CHANGE_LOG.md)
 
-**Antigravity**는 전용 `design-master-antigravity-0.22.0.zip`을 사용합니다. [Antigravity 설치](docs/PACKAGING.md)에서 검증과 설치 순서를 확인하세요.
+**Antigravity**는 전용 `design-master-antigravity-0.23.0.zip`을 사용합니다. [Antigravity 설치](docs/PACKAGING.md)에서 검증과 설치 순서를 확인하세요.
 
-**Codex와 Claude Code**는 `design-master-0.22.0.zip` 또는 이 저장소의 루트 폴더를 사용합니다.
+**Codex와 Claude Code**는 `design-master-0.23.0.zip` 또는 이 저장소의 루트 폴더를 사용합니다.
 
 이전 버전의 파일이 섞이지 않도록 ZIP을 빈 폴더에 풀고 `install.cmd`가 있는 폴더에서 터미널을 엽니다. Windows에서는 `install.cmd`를 실행해 Codex, Claude Code 또는 둘 다 선택할 수 있습니다. 해당 CLI가 먼저 설치되어 있어야 합니다.
 
@@ -72,7 +72,9 @@ claude plugin install design-master@design-master-local
 
 ## 검수와 완성도 기준
 
-운영용 스킬(`doctor`, `setup`, `update`)을 제외한 66개 디자인 스킬은 [공통 검수 기준](knowledge/review.md)으로 연결됩니다. 작업 전에 사용 과제·의도·유지할 특징·통과 조건을 고정하고, 최종 출력물을 직접 열어 반례부터 찾습니다. 각 조건은 통과·미통과·미검증·해당 없음으로 판정하며, 수정 뒤에는 영향받은 기존 통과 항목을 재검증 전 미검증으로 되돌려 동일 조건과 인접 회귀를 다시 확인합니다. 기능은 맞지만 산만하거나 개성 없는 화면은 [UI 시각 완성도](knowledge/ui/visual.md)에서, 정식 검토 절차와 보고서는 [디자인 검토](skills/design-review/SKILL.md)와 [검토 보고서 양식](templates/reports/review.md)에서 찾을 수 있습니다.
+한 부위는 [정밀 수정](skills/precision-edit/SKILL.md), 공통 부품은 [디자인 시스템](skills/design-system/SKILL.md), 규칙 문서화는 [스타일 가이드](skills/style-guide/SKILL.md)에서 시작합니다. [브라우저 검사](docs/STUDIO.md)의 `targets` 모드로 이전 기준에서 지정한 요소만 다시 비교할 수 있습니다.
+
+운영용 스킬(`doctor`, `setup`, `update`)을 제외한 67개 디자인 스킬은 [공통 검수 기준](knowledge/review.md)으로 연결됩니다. 작업 전에 사용 과제·의도·유지할 특징·통과 조건을 고정하고, 최종 출력물을 직접 열어 반례부터 찾습니다. 각 조건은 통과·미통과·미검증·해당 없음으로 판정하며, 수정 뒤에는 영향받은 기존 통과 항목을 재검증 전 미검증으로 되돌려 동일 조건과 인접 회귀를 다시 확인합니다. 기능은 맞지만 산만하거나 개성 없는 화면은 [UI 시각 완성도](knowledge/ui/visual.md)에서, 정식 검토 절차와 보고서는 [디자인 검토](skills/design-review/SKILL.md)와 [검토 보고서 양식](templates/reports/review.md)에서 찾을 수 있습니다.
 
 ## 화면 문구 줄이기
 

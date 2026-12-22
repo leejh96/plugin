@@ -1,6 +1,6 @@
 ---
 name: prop-design
-description: "게임 속 소품·도구·가구·기계의 용도, 상호작용 상태, 장착점과 손 접촉을 설계하고 점검한다. Game props and attachment points."
+description: "게임 소품·도구·가구·기계의 용도·상태·장착점·손 접촉 설계. Game props."
 ---
 
 # 소품의 쓰임과 접촉면

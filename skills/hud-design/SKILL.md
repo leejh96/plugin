@@ -1,6 +1,6 @@
 ---
 name: hud-design
-description: "플레이 중 표시되는 HUD, 조준점, 상호작용 힌트, 임무, 목표 표식, 보상 알림과 미니맵의 가림·우선순위·가독성을 다룬다. In-play overlays and reward conflicts."
+description: "플레이 중 HUD·조준점·힌트·목표·보상 알림·미니맵의 가림과 가독성 조율. In-game overlays."
 ---
 
 # 플레이 화면의 정보 배치

@@ -1,11 +1,11 @@
 import { createHash, randomUUID } from 'node:crypto'
-import { existsSync, lstatSync, mkdirSync, readdirSync, realpathSync, writeFileSync } from 'node:fs'
+import { lstatSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { isMain } from './cli.mjs'
 import { parseArgs } from 'node:util'
 import { readPng } from './compare.mjs'
 import { encodePng } from './png.mjs'
-import { readManifest } from './manifest.mjs'
+import { readEvidence } from './manifest.mjs'
 
 const usage = `node scripts/analysis/feedback.mjs make PUBLIC_DIR --task "TASK" --out NEW_DIR
 node scripts/analysis/feedback.mjs collect SET.json ANSWER.json [ANSWER.json ...]`
@@ -264,18 +264,7 @@ export function make(dir, task, out) {
   return { page, manifest, setId: setId(set) }
 }
 
-function read(path) {
-  try {
-    const stat = lstatSync(path)
-    if (stat.isFile() && stat.nlink === 1) return readManifest(path, 512 * 1024)
-  } catch {
-    // JSON.parse errors may quote private response text. Never echo the input or filename.
-  }
-  throw Error('Expected an unlinked UTF-8 JSON file up to 512 KiB with unique keys')
-}
-
-const entry = process.argv[1]
-if (entry && existsSync(entry) && realpathSync(entry) === realpathSync(fileURLToPath(import.meta.url))) {
+if (isMain(import.meta.url)) {
   try {
     const { positionals, values } = parseArgs({ allowPositionals: true, options: {
       task: { type: 'string' }, out: { type: 'string' }, help: { type: 'boolean' },
@@ -285,7 +274,7 @@ if (entry && existsSync(entry) && realpathSync(entry) === realpathSync(fileURLTo
     else if (action === 'make' && path && !answers.length)
       console.log(JSON.stringify(make(path, values.task, values.out)))
     else if (action === 'collect' && path && answers.length && answers.length <= 200 && !Object.keys(values).length)
-      console.log(JSON.stringify(collect(read(path), answers.map(read)), null, 2))
+      console.log(JSON.stringify(collect(readEvidence(path), answers.map(readEvidence)), null, 2))
     else throw Error(usage)
   } catch (error) {
     console.error(error.message)

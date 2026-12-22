@@ -124,7 +124,9 @@ export function compareFrames(reference, actual, options = {}) {
 }
 
 // Standalone for page.evaluate. Call validateTargets on the host before crossing the page boundary.
-export async function sampleFrame(targets) {
+export async function sampleFrame(input) {
+  const targets = Array.isArray(input) ? input : input.targets
+  const fonts = input.survey?.fonts ?? new Map()
   function rgba(value) {
     const match = /^rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)$/.exec(value)
     if (!match) return null
@@ -134,7 +136,8 @@ export async function sampleFrame(targets) {
   async function family(value) {
     const first = value.split(',')[0].trim().replace(/^"([^"]+)"$/, '$1').toLowerCase()
     if (!first || first.length > 128 || /["\\]/.test(first) || !globalThis.crypto?.subtle) return null
-    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(first))
+    if (!fonts.has(first)) fonts.set(first, crypto.subtle.digest('SHA-256', new TextEncoder().encode(first)))
+    const digest = await fonts.get(first)
     return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('')
   }
   const width = innerWidth, height = innerHeight

@@ -1,6 +1,6 @@
 ---
 name: product-ux
-description: "서비스의 정보 구조, 탐색·온보딩·입력 흐름, 한국어 UX 문구, 오류와 취소·복구 경험을 설계하거나 막히는 지점을 진단한다. Product UX, navigation, forms, microcopy and recovery."
+description: "서비스 정보 구조·탐색·양식·한국어 UX 문구·취소와 오류 복구 흐름 설계 및 진단. Product UX and forms."
 ---
 
 # 시작한 일을 마치고 다시 돌아올 수 있게

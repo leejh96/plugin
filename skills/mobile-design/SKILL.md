@@ -1,6 +1,6 @@
 ---
 name: mobile-design
-description: "iOS·Android 네이티브, Flutter, React Native 앱의 터치 UI, 키보드 가림, 화면 전환과 태블릿 적응을 설계하거나 고친다. Native mobile app design."
+description: "iOS·Android·Flutter·React Native 앱의 터치·키보드 가림·전환·태블릿 대응. Mobile app UI."
 ---
 
 # 손으로 입력해도 작업 맥락이 남는 앱

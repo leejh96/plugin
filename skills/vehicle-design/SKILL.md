@@ -1,6 +1,6 @@
 ---
 name: vehicle-design
-description: "우주선·탐사차·이동 수단의 기체 비례, 추진 방향, 탑승과 가동 부품을 게임 시점에 맞춰 설계한다. Vehicle art and moving assemblies."
+description: "게임 우주선·탐사차·탈것의 비례·추진 방향·탑승·가동 부품 설계. Vehicle art."
 ---
 
 # 이동 수단의 기준축과 움직임

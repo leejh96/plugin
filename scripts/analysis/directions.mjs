@@ -1,7 +1,7 @@
 import { randomInt } from 'node:crypto'
-import { existsSync, mkdirSync, realpathSync, statSync, writeFileSync } from 'node:fs'
+import { mkdirSync, realpathSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { isMain } from './cli.mjs'
 import { parseArgs } from 'node:util'
 import { readManifest } from './manifest.mjs'
 import { readPng } from './compare.mjs'
@@ -129,8 +129,7 @@ export function writeDirections(manifest, outDir) {
   return { public: folder, mapping, duplicates }
 }
 
-const entry = process.argv[1]
-if (entry && existsSync(entry) && realpathSync(entry) === realpathSync(fileURLToPath(import.meta.url))) {
+if (isMain(import.meta.url)) {
   try {
     const { values, positionals } = parseArgs({
       allowPositionals: true,

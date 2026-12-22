@@ -1,8 +1,9 @@
-import { readFileSync, statSync } from 'node:fs'
+import { lstatSync, readFileSync, statSync } from 'node:fs'
 
 // A duplicated field could silently remove a required view, reference or control in JSON.parse.
-export function readManifest(path, maxBytes) {
-  const stat = statSync(path)
+export function readManifest(path, maxBytes, { unlinked = false } = {}) {
+  const stat = unlinked ? lstatSync(path) : statSync(path)
+  if (unlinked && (!stat.isFile() || stat.nlink !== 1)) throw Error('Expected a regular unlinked JSON file')
   if (!stat.isFile() || stat.size > maxBytes) throw Error('Expected a manifest file up to ' + maxBytes / 1024 + ' KiB')
   const source = new TextDecoder('utf-8', { fatal: true }).decode(readFileSync(path))
   let parsed
@@ -22,4 +23,13 @@ export function readManifest(path, maxBytes) {
   }
   if (fields) throw Error('Duplicate manifest keys')
   return parsed
+}
+
+// Files and JSON errors may identify reviewers or expose private responses.
+export function readEvidence(path) {
+  try {
+    return readManifest(path, 512 * 1024, { unlinked: true })
+  } catch {
+    throw Error('Expected an unlinked UTF-8 JSON file up to 512 KiB with unique keys')
+  }
 }

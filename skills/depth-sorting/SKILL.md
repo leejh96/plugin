@@ -1,6 +1,6 @@
 ---
 name: depth-sorting
-description: "2.5D에서 건물 뒤로 간 인물이 앞에 보이거나 타일·다리·나무·반투명 효과가 서로 뒤집히는 가림 오류를 진단한다. Depth sorting, occlusion and sprite layering."
+description: "2.5D 캐릭터·건물·타일·다리·반투명 효과의 앞뒤 가림 오류 진단. Depth sorting and occlusion."
 ---
 
 # 가려져야 하는 픽셀부터 찾기

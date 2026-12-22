@@ -1,6 +1,6 @@
 ---
 name: brand-design
-description: "서비스·제품의 브랜드 정체성, 로고·워드마크와 응용 규칙을 설계하거나 어디서나 본 듯한 인상을 개선한다. Brand identity, visual language and art direction across touchpoints."
+description: "브랜드 정체성, 로고·워드마크, 접점별 고유한 시각 언어와 응용 규칙. Brand identity."
 ---
 
 # 제품을 알아볼 수 있는 시각 언어

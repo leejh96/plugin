@@ -1,6 +1,4 @@
-import { existsSync, lstatSync, realpathSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-import { readManifest } from './manifest.mjs'
+import { checkFile, isMain } from './cli.mjs'
 
 const usage = 'node scripts/analysis/platforms.mjs FILE.json'
 const context = ['environment', 'os', 'window', 'scale', 'input']
@@ -127,29 +125,4 @@ export function checkPlatforms(spec) {
   return { ok, status: ok ? 'passed' : cases.some(row => row.status === 'failed') ? 'failed' : 'unverified', cases }
 }
 
-function read(file) {
-  try {
-    const stat = lstatSync(file)
-    if (stat.isFile() && stat.nlink === 1) return readManifest(file, 512 * 1024)
-  } catch {
-    // Do not print paths or fragments of private observations.
-  }
-  throw Error('Expected an unlinked UTF-8 JSON file up to 512 KiB with unique keys')
-}
-
-const entry = process.argv[1]
-if (entry && existsSync(entry) && realpathSync(entry) === realpathSync(fileURLToPath(import.meta.url))) {
-  try {
-    const [file, ...extra] = process.argv.slice(2)
-    requireData(file && !extra.length, usage)
-    if (file === '--help') console.log(usage)
-    else {
-      const result = checkPlatforms(read(file))
-      console.log(JSON.stringify(result, null, 2))
-      if (!result.ok) process.exitCode = 1
-    }
-  } catch (error) {
-    console.error(error.message)
-    process.exitCode = 2
-  }
-}
+if (isMain(import.meta.url)) checkFile(usage, checkPlatforms)

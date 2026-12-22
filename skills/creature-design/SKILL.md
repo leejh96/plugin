@@ -1,6 +1,6 @@
 ---
 name: creature-design
-description: "게임 동료 동물, 환상 생물과 몬스터의 체형, 보행 구조, 상태별 실루엣을 만든다. Creature design, locomotion and state readability."
+description: "동료 동물·환상 생물·몬스터의 체형, 보행과 상태별 실루엣 설계. Creature design and locomotion."
 ---
 
 # 생물의 움직임에서 생김새 정하기

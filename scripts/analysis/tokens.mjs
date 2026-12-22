@@ -1,5 +1,5 @@
 // Runs inside page.evaluate. Keep this function self-contained and return only bounded, typed values.
-export async function sampleTokens() {
+export async function sampleTokens(options) {
   const walker = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_ELEMENT)
   // nextNode() starts below the root, whose background can supply the page palette.
   const elements = [walker.currentNode]
@@ -8,10 +8,13 @@ export async function sampleTokens() {
 
   // IntersectionObserver handles scrolling, clipping ancestors and fixed-position descendants.
   const entries = await new Promise((resolve, reject) => {
+    const seen = new Map()
     const observer = new IntersectionObserver(records => {
+      for (const record of records) seen.set(record.target, record)
+      if (seen.size < elements.length) return
       clearTimeout(timer)
       observer.disconnect()
-      resolve(records)
+      resolve(seen)
     })
     const timer = setTimeout(() => {
       observer.disconnect()
@@ -110,7 +113,8 @@ export async function sampleTokens() {
     if (Object.keys(style).length) return { kind, state, style }
   }
   const groups = new Map()
-  for (const { target, intersectionRect: visible, boundingClientRect: box } of entries) {
+  for (const target of elements) {
+    const { intersectionRect: visible, boundingClientRect: box } = entries.get(target)
     // Fixed-position children may leave the root box empty. Its background still paints the canvas.
     if (target === document.documentElement && box.height === 0) {
       const backgroundColor = color(getComputedStyle(target).backgroundColor)
@@ -146,7 +150,10 @@ export async function sampleTokens() {
     const digest = await fonts.get(name)
     style.fontKey = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('')
   }))
-  return { scanned: elements.length, truncated: truncated || omitted, rows }
+  const tokens = { scanned: elements.length, truncated: truncated || omitted, rows }
+  // Only Studio requests a JSHandle. DOM nodes and font names never leave the page.
+  if (options?.share === true) return { tokens, fonts, boxes: entries }
+  return tokens
 }
 
 const kinds = ['surface', 'button', 'link', 'tab', 'toggle', 'field', 'heading', 'icon', 'text']
@@ -238,16 +245,16 @@ export function summarizeTokens(samples) {
     omittedTokens += Math.max(0, list.length - 16)
   }
   const components = []
-  for (const [key, map] of byGroup) {
+  const groups = new Map(Array.from(byGroup, ([key, map]) => [key, ranked(map)]))
+  for (const [key, list] of groups) {
     const [kind, state] = key.split('/')
-    const list = ranked(map)
     const [first] = list
-    const normal = byGroup.get(kind + '/default')
+    const normal = groups.get(kind + '/default')
     components.push({
       kind, state,
       representative: { ...first, scope: scope(first) },
       tied: list[1]?.screens.length === first.screens.length && list[1].count === first.count,
-      changesFromDefault: state !== 'default' && normal ? differences(ranked(normal)[0].style, first.style) : null,
+      changesFromDefault: state !== 'default' && normal ? differences(normal[0].style, first.style) : null,
       variants: list.slice(1, 6).map(item => ({
         ...item, scope: scope(item), differences: differences(first.style, item.style),
       })),

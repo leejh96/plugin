@@ -1,6 +1,6 @@
 ---
 name: ai-product-design
-description: "생성형 AI 제품의 대화·스트리밍·인라인 제안·근거 표시와 에이전트 실행 승인, 중지, 결과 복구를 설계하고 검수한다. AI chat, copilots and agent UX."
+description: "AI 대화·스트리밍·제안·출처 표시, 에이전트 승인·중지·복구 설계와 검수. AI chat and agent UX."
 ---
 
 # 사용자가 생성 결과와 실행 결과를 구별하게 한다
