@@ -4,6 +4,7 @@ import { lstatSync, readFileSync, readdirSync, realpathSync, statSync } from 'no
 import { extname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createSignals, dependencies } from './signals.mjs'
+import { profileSummary } from './profile.mjs'
 
 const ignore =
   /^(node_modules|vendor|build|dist|coverage|target|temp|tmp|library|deriveddatacache|saved|obj|bin|out|__pycache__|logs?|backups?|private)$/i
@@ -169,6 +170,7 @@ export function inspect(directory) {
   const root = realpathSync(directory)
   if (!statSync(root).isDirectory()) throw new Error('Expected a directory')
   const report = {
+    designProfile: profileSummary(directory),
     manifests: [],
     designSignals: [],
     rules: [],

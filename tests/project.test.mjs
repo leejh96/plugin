@@ -17,6 +17,21 @@ function fixture(t, files = {}) {
   return root
 }
 
+test('profiles are opt-in, scoped to the chosen root and never echo content during discovery', (t) => {
+  const filename = 'design-master.json'
+  const data = JSON.stringify({ version: 1, project: 'internal', revision: 3, entries: [
+    { id: 'a1', revision: 1, scope: '*', kind: 'preference', key: 'tone', value: 'private words', status: 'approved', source: 'private name' },
+  ] })
+  const root = fixture(t, { ['sub/' + filename]: data })
+  assert.deepEqual(inspect(root).designProfile, { status: 'missing' })
+  const report = inspect(join(root, 'sub'))
+  assert.deepEqual(report.designProfile, { status: 'valid', revision: 3, entries: 1 })
+  assert.doesNotMatch(JSON.stringify(report), /internal|private/)
+  writeFileSync(join(root, filename), '{private')
+  assert.deepEqual(inspect(root).designProfile, { status: 'invalid' })
+  assert.doesNotMatch(JSON.stringify(inspect(root)), /private/)
+})
+
 test('Standalone HTML delivery can be discovered without reading its page content', (t) => {
   const root = fixture(t, { 'hud.HTML': '<body>private body</body>', 'reports/sample.html': '' })
   const profile = inspect(root)

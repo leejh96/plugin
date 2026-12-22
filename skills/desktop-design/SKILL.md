@@ -15,6 +15,8 @@ description: "Windows·macOS·Linux 데스크톱 앱과 Electron·Tauri에서 �
 
 메뉴 명령 옆에 단축키가 보이면 같은 키 사용법을 작업 영역에 상시 반복하지 않는다. 현재 파일명과 저장되지 않은 상태는 활성 창에서 구별되게 한다.
 
+[Windows·macOS 비교 실험](../../knowledge/product/platforms.md)에서 창을 옮긴 직후의 클릭과 앱 전환 직후의 첫 명령을 확인한다. Electron·Tauri에서는 화면 배율과 웹뷰 확대를 따로 바꾸고, 같은 단축키를 앱 메뉴와 내부 편집기가 모두 처리하는지도 본다.
+
 ## 미세 결함의 원인 좁히기
 
 | 증상 | 관찰과 조치 |

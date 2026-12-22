@@ -52,7 +52,7 @@ const productSkills = [
   'ai-product-design', 'brand-design', 'commerce-design', 'copy-review', 'dashboard-design',
   'data-visualization', 'design-system', 'desktop-design', 'developer-tools-design',
   'education-design', 'extension-design', 'interactive-web', 'mobile-design', 'precision-edit',
-  'product-ux', 'spatial-design', 'typography', 'visual-polish', 'web-design',
+  'product-ux', 'spatial-design', 'typography', 'visual-polish', 'web-design', 'existing-design', 'user-feedback', 'product-review',
 ]
 assert.ok(names.length >= 48 + productSkills.length)
 for (const skill of productSkills) {
@@ -74,6 +74,10 @@ for (const skill of [
   'side-scroller-design',
 ])
   assert.ok(names.includes(skill), skill + ' missing')
+for (const page of ['ui/components', 'ui/finish', 'product/platforms', 'services/scenarios']) {
+  const path = 'knowledge/' + page + '.md'
+  assert.ok(text('skills/product-review/SKILL.md').includes('](../../' + path + ')'), 'Missing review route ' + page)
+}
 const director = text('skills/art-director/SKILL.md')
 // A user can enter through any design skill without first loading the art director.
 const designSkills = names.filter((skill) => !['doctor', 'setup', 'update'].includes(skill))

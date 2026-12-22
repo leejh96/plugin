@@ -6,6 +6,7 @@ import { createServer } from 'node:http'
 import { join } from 'node:path'
 import { homedir, tmpdir } from 'node:os'
 import { launch } from '../integrations/playwright/index.mjs'
+import { prepare, replay } from '../scripts/analysis/replay.mjs'
 import { capture, plan } from '../scripts/capture.mjs'
 import { readPng } from '../scripts/analysis/compare.mjs'
 import { checkRegions } from '../scripts/analysis/regions.mjs'
@@ -95,6 +96,16 @@ try {
     const job = plan(url + '/' + path, '360x480', [{ copy: { name: 'tip', selector: 'p' } }])
     await assert.rejects(capture(recipe, job, join(output, path)), path === 'selected' ? /selected-text/ : /text-effect/)
   }
+  const interrupted = join(output, 'interrupted')
+  const cases = ['first', 'next'].map(id => ({ id, size: '360x480', steps: [
+    { measure: { selector: 'p', expect: { visible: true } } },
+    { key: 'Tab' }, { copy: { name: 'masked', selector: 'p' } },
+  ] }))
+  const checks = prepare(url + '/effect', { version: 1, cases }, true)
+  await assert.rejects(replay(recipe, checks, interrupted), /first, step 3 \(copy\)/)
+  const summary = JSON.parse(await readFile(join(interrupted, 'summary.json'), 'utf8'))
+  assert.deepEqual(summary.cases[0].interruptedAt, { step: 3, action: 'copy' })
+  assert.equal(summary.cases[1].status, 'pending')
   const hidden = plan(url + '/transparent', '360x480', [
     { copy: { name: 'tip', selector: 'p' } },
     { measure: { selector: 'p', expect: { visible: true } } },

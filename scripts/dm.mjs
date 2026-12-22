@@ -5,6 +5,7 @@ import { readFile, mkdtemp, mkdir, writeFile, readdir } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { spawnSync } from 'node:child_process'
 import { withMcp } from './mcp-client.mjs'
+import { readManifest } from './analysis/manifest.mjs'
 import { plan, capture } from './capture.mjs'
 import * as playwright from '../integrations/playwright/index.mjs'
 import * as blender from '../integrations/blender/index.mjs'
@@ -43,7 +44,7 @@ async function main() {
   if (action === 'capture') {
     if (!kind || args.length < 1 || args.length > 3) throw Error(help)
     const [out, size, file] = args
-    const job = plan(kind, size, file ? JSON.parse(await readFile(file, 'utf8')) : [])
+    const job = plan(kind, size, file ? readManifest(file, 256 * 1024) : [])
     const report = await capture(await playwright.launch(home), job, out)
     return print({
       path: resolve(out),

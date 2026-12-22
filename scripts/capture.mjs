@@ -5,6 +5,7 @@ import { join, resolve } from 'node:path'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { withMcp } from './mcp-client.mjs'
 import { assessMeasure, styleKeys, validateMeasure } from './analysis/dom.mjs'
+import { assessAudit, inspectGroup, validateAudit } from './analysis/audit.mjs'
 import { inventory } from './analysis/inventory.mjs'
 
 const range = (x, min, max) => Number.isInteger(x) && x >= min && x <= max
@@ -23,12 +24,16 @@ export function plan(url, size = '1366x768', steps = []) {
   if (!range(width, 240, 4096) || !range(height, 200, 4096)) throw Error('Invalid viewport')
   if (!Array.isArray(steps) || steps.length > 60) throw Error('Expected up to 60 steps')
   const shots = []
-  for (const step of steps) {
+  for (const [index, step] of steps.entries()) {
     if (!step || Object.keys(step).length !== 1) throw Error('One action per step')
     const [k, v] = Object.entries(step)[0]
     if (k === 'copy') {
       if (width * height > 4096 * 2160) throw Error('Copy preview exceeds PNG pixel limit')
       shots.push(...validateCopy(v))
+      continue
+    }
+    if (k === 'audit') {
+      validateAudit(v)
       continue
     }
     if (k === 'measure') {
@@ -50,14 +55,14 @@ export function plan(url, size = '1366x768', steps = []) {
       continue
     }
     if (['expect', 'select'].includes(k) && typeof v === 'string' && v.length && v.length <= 200) continue
-    throw Error('Invalid step: ' + k)
+    throw Error('Invalid step ' + (index + 1))
   }
   if (new Set([...shots, 'final']).size !== shots.length + 1) throw Error('Duplicate or reserved shot name')
   return { url, width, height, steps }
 }
 
 // This function executes in the page. A measurement uses the same clip and hit tests as a focus shot.
-function pageStats(request) {
+function pageStats(request, audit) {
   const controlLimit = 80
   const eps = 0.5
   const knownRoles = new Set([
@@ -246,6 +251,7 @@ function pageStats(request) {
     if (!inner) break
     active = inner
   }
+  if (request?.audit) return audit(request.audit, { inspect, bounds, prop, attribute, disabled, active })
   if (request) {
     const find = (key) => {
       let matches
@@ -343,13 +349,20 @@ function pageStats(request) {
     focus,
   }
 }
-export async function capture(recipe, job, output) {
+export class CaptureMismatch extends Error {
+  constructor(message, report) {
+    super(message)
+    this.report = report
+  }
+}
+
+export async function capture(recipe, job, output, onStage) {
   const cwd = resolve(output)
   await mkdir(cwd, { recursive: false })
   const { url, width, height, steps } = job
   // Automatic MCP accessibility snapshots run before our measurements and can crash
   // on a form control named getAttribute. Explicit CSS checks need no ARIA snapshot.
-  const session = steps.some((step) => step.measure || step.copy || step.inventory)
+  const session = steps.some((step) => step.measure || step.audit || step.copy || step.inventory)
     ? { ...recipe, args: [...recipe.args, '--snapshot-mode', 'none'] }
     : recipe
   return withMcp(
@@ -366,7 +379,8 @@ export async function capture(recipe, job, output) {
           .map((c) => c.text)
           .join('\n')
       const evaluate = async (request, probe = pageStats) => {
-        const fn = '() => (' + probe + ')(' + JSON.stringify(request) + ')'
+        const helper = probe === pageStats && request?.audit ? ', ' + inspectGroup : ''
+        const fn = '() => (' + probe + ')(' + JSON.stringify(request) + helper + ')'
         const stats = await text('browser_evaluate', { function: fn, format: 'json' })
         const json = stats.match(/### Result\s+([\s\S]*?)(?=\n### |$)/)?.[1]
         if (!json) throw Error('Missing page metrics')
@@ -399,12 +413,21 @@ export async function capture(recipe, job, output) {
         copyPreviews.push({ step, original, masked, restored, ranges: result.ranges, changed, stable })
         if (!changed || !stable) failedPreviews.push(step)
       }
+      onStage?.({ action: 'resize' })
       await call('browser_resize', { width, height })
+      onStage?.({ action: 'navigate' })
       await call('browser_navigate', { url })
       for (const [index, step] of steps.entries()) {
         // Diagnose adjacent assertions together, but never interact after a failed precondition.
-        if ((failed.length || failedPreviews.length) && !step.measure && !step.shot && !step.inventory) break
+        if ((failed.length || failedPreviews.length) && !step.measure && !step.audit && !step.shot && !step.inventory) break
+        onStage?.({ step: index + 1, action: Object.keys(step)[0] })
         if (step.copy) await preview(step.copy, index + 1)
+        if (step.audit) {
+          const result = await evaluate({ audit: step.audit })
+          const check = assessAudit(index + 1, step.audit, result)
+          measurements.push(check)
+          if (check.status === 'failed') failed.push(check.step)
+        }
         if (step.measure) {
           const { selector, relativeTo } = step.measure
           const result = await evaluate({ selector, relativeTo, styleKeys })
@@ -423,6 +446,7 @@ export async function capture(recipe, job, output) {
           images.at(-1).inventory = await evaluate(null, inventory)
         }
       }
+      onStage?.({ action: 'finalize' })
       await shot('final')
       const errors = await text('browser_console_messages', { level: 'error' })
       const report = { server, origin: new URL(url).origin, width, height, images, errors }
@@ -432,7 +456,7 @@ export async function capture(recipe, job, output) {
       const issues = []
       if (failedPreviews.length) issues.push('Unchanged or unstable copy preview at steps ' + failedPreviews.join(', '))
       if (failed.length) issues.push('DOM measurement failed at steps ' + failed.join(', '))
-      if (issues.length) throw Error(issues.join(' / ') + ' (capture.json, final.png)')
+      if (issues.length) throw new CaptureMismatch(issues.join(' / ') + ' (capture.json, final.png)', report)
       return report
     },
     { cwd },

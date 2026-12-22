@@ -5,7 +5,13 @@ export function readManifest(path, maxBytes) {
   const stat = statSync(path)
   if (!stat.isFile() || stat.size > maxBytes) throw Error('Expected a manifest file up to ' + maxBytes / 1024 + ' KiB')
   const source = new TextDecoder('utf-8', { fatal: true }).decode(readFileSync(path))
-  const parsed = JSON.parse(source)
+  let parsed
+  try {
+    parsed = JSON.parse(source)
+  } catch {
+    // Native parse errors can quote private comments, decisions or selectors.
+    throw Error('Invalid manifest JSON')
+  }
   let fields = source.replace(/"(?:[^"\\]|\\.)*"/g, '').split(':').length - 1
   const stack = [parsed]
   while (stack.length) {
