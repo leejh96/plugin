@@ -1,6 +1,6 @@
 # Design Master
 
-**0.21.0** · Codex, Claude Code, Antigravity에서 쓰는 디자인 플러그인입니다. 기존 게임 제작과 검수에 웹, 앱, 업무 서비스, 개발 도구와 공간 인터페이스를 더했습니다. 70개 스킬 중 필요한 분야를 골라 씁니다.
+**0.22.0** · Codex, Claude Code, Antigravity에서 쓰는 디자인 플러그인입니다. 기존 게임 제작과 검수에 웹, 앱, 업무 서비스, 개발 도구와 공간 인터페이스를 더했습니다. 70개 스킬 중 필요한 분야를 골라 씁니다.
 
 [아트 디렉터](skills/art-director/SKILL.md)로 시작하거나 원하는 작업을 직접 요청하세요. 기존 스타일과 기술 제약을 확인하고, 사용자가 보는 화면과 실제 조작을 함께 검토합니다. 일반 UI는 설명을 덧붙이기 전에 배치와 상태 표시로 해결합니다. 설계 지침과 실행 도구를 구분합니다. 네이티브 앱·헤드셋·보조기기의 실제 동작 확인에는 해당 환경이 필요합니다.
 
@@ -10,9 +10,9 @@
 
 [설치 파일 생성·검증](docs/PACKAGING.md) · [변경 이력](CHANGE_LOG.md)
 
-**Antigravity**는 전용 `design-master-antigravity-0.21.0.zip`을 사용합니다. [Antigravity 설치](docs/PACKAGING.md)에서 검증과 설치 순서를 확인하세요.
+**Antigravity**는 전용 `design-master-antigravity-0.22.0.zip`을 사용합니다. [Antigravity 설치](docs/PACKAGING.md)에서 검증과 설치 순서를 확인하세요.
 
-**Codex와 Claude Code**는 `design-master-0.21.0.zip` 또는 이 저장소의 루트 폴더를 사용합니다.
+**Codex와 Claude Code**는 `design-master-0.22.0.zip` 또는 이 저장소의 루트 폴더를 사용합니다.
 
 이전 버전의 파일이 섞이지 않도록 ZIP을 빈 폴더에 풀고 `install.cmd`가 있는 폴더에서 터미널을 엽니다. Windows에서는 `install.cmd`를 실행해 Codex, Claude Code 또는 둘 다 선택할 수 있습니다. 해당 CLI가 먼저 설치되어 있어야 합니다.
 
@@ -40,6 +40,8 @@ claude plugin install design-master@design-master-local
 
 | 원하는 일 | 요청 예시 |
 |---|---|
+| [브라우저별 비교](docs/STUDIO.md) | “목록과 상세에서 공통으로 쓰는 글꼴과 여백을 찾고, 승인 시안과 달라진 위치를 Chrome과 Edge에서 확인해줘.” |
+| [미감과 독창성](knowledge/art-styles/alternatives.md) | “로고를 가려도 같은 브랜드인지 보고, 화면마다 꼭 필요한 반복과 읽는 순서를 방해하는 반복을 나눠줘.” |
 | [제품 검수](skills/product-review/SKILL.md) | “필터를 바꾼 뒤에도 실패한 행만 다시 실행되는지, 모바일에서 버튼과 결과가 함께 보이는지 확인해줘.” |
 | [기존 디자인 유지](skills/existing-design/SKILL.md) | “상품 상세의 담기 버튼만 이번 승인 기준에 맞춰줘. 같은 버튼을 쓰는 장바구니와 PC 화면은 유지해줘.” |
 | [프로젝트 취향](docs/PROFILE.md) | “이번에 합의한 문구 원칙을 이 프로젝트에만 기록하고, 결제 화면은 예외로 남겨줘.” |

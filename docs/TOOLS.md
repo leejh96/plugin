@@ -65,6 +65,9 @@ node scripts/dm.mjs capture "http://127.0.0.1:5173/" ../test-run 1366x768 ../ste
 
 ## 디자인 검수
 
+- [웹 시안과 구현 대조](STUDIO.md)로 로컬 화면을 여러 브라우저와 크기에서 열고, 공통 스타일과 반복 구도를 찾아 [승인된 요소](PARITY.md)와 비교한다.
+- [익명 시안의 판단 근거](JUDGMENT.md)에서 먼저 본 대상과 예상 행동, 대안별로 얻고 잃은 점을 확인한다.
+
 [제품 검수](../skills/product-review/SKILL.md)에서는 [컴포넌트·기준 비교](AUDIT.md), [플랫폼별 가림·복귀](PLATFORMS.md), [분야별 작업 결과](OUTCOMES.md)를 구분한다. 웹은 캡처 단계로 실행하고 다른 환경과 실제 업무 결과는 수집한 관측값을 대조한다.
 
 - [정밀 수정](../skills/precision-edit/SKILL.md) 중 여러 위치가 지정되면 [영역별 검사](REGIONS.md)로 수정 누락과 변경 범위 밖의 픽셀을 확인한다.

@@ -14,6 +14,9 @@ const hostFiles = [
   ...filesIn('tests', 'package.test.mjs runtime.test.mjs hosts-smoke.mjs'),
 ]
 const common = [
+  ...filesIn('docs', 'STUDIO.md TOKENS.md PATTERNS.md PARITY.md JUDGMENT.md'),
+  ...filesIn('scripts/analysis', 'studio.mjs studio-report.mjs tokens.mjs patterns.mjs parity.mjs judgment.mjs'),
+  ...filesIn('tests', 'studio.test.mjs studio-smoke.mjs tokens.test.mjs patterns.test.mjs parity.test.mjs judgment.test.mjs'),
   ...filesIn('docs', 'AUDIT.md PLATFORMS.md OUTCOMES.md'),
   ...filesIn('scripts/analysis', 'audit.mjs platforms.mjs outcomes.mjs'),
   ...filesIn('tests', 'audit.test.mjs audit-smoke.mjs platforms.test.mjs outcomes.test.mjs'),
